@@ -1,0 +1,2584 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#0f172a"/>
+<title>清洗前後照片分享｜自然大叔</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png"/>
+<meta name="description" content="將清洗前後的照片整理成拼貼並加入案件說明，分享給客人留存查看，也方便日後比對髒污程度，預估最適合的清洗與保養時間。">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<!-- ✅ 新增 favicon -->
+<link rel="apple-touch-icon" sizes="180x180" href="https://res.cloudinary.com/dijzndzw2/image/upload/c_scale,w_180/v1757176751/logo-3_hddq08.png"/>
+<link rel="shortcut icon" href="https://res.cloudinary.com/dijzndzw2/image/upload/v1757176751/logo-3_hddq08.png"/>
+<!-- ✅ favicon 結束 -->
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+
+<style>
+  :root { color-scheme: light dark; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; padding:0.75rem 1rem; border-radius:1rem; border:1px solid rgba(100,116,139,.5); font-weight:600; }
+  .btn-primary { background:#0f172a; color:#fff; border-color:transparent; box-shadow:0 10px 24px rgba(15,23,42,.15); }
+  .btn-ghost { background:rgba(255,255,255,.6); border-color:rgba(148,163,184,.5); }
+  .input { width:100%; border-radius:0.75rem; border:1px solid rgba(100,116,139,.6); padding:0.75rem 1rem; background:rgba(255,255,255,.75); }
+  .card { border:1px solid rgba(100,116,139,.3); background:rgba(255,255,255,.75); border-radius:1.25rem; box-shadow:0 6px 24px rgba(15,23,42,.06); }
+  .row { display:flex; gap:12px; align-items:center; padding:12px; border:1px dashed rgba(100,116,139,.35); border-radius:1rem; background:rgba(255,255,255,.6); position:relative; }
+.group-card { border:1px solid rgba(14,165,233,.25); background:rgba(240,249,255,.55); border-radius:1.25rem; padding:14px; }
+.group-head { display:flex; gap:10px; align-items:flex-start; justify-content:space-between; margin-bottom:12px; }
+.group-title { font-weight:800; color:#0f172a; }
+.group-sub { font-size:12px; color:#64748b; margin-top:2px; }
+.group-items { display:flex; flex-direction:column; gap:10px; }
+.group-tools { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.viewer-desc-wrap { padding:0 20px 16px; }
+.viewer-desc-box { white-space:pre-line; line-height:1.75; color:#334155; background:#f8fafc; border:1px solid rgba(148,163,184,.35); border-radius:1rem; padding:14px 16px; }
+.viewer-group-section { grid-column:1 / -1; }
+.viewer-group-head { margin-bottom:12px; padding:14px 16px; border-radius:1rem; background:#f8fafc; border:1px solid rgba(148,163,184,.35); }
+.viewer-group-head h3 { font-weight:800; color:#0f172a; font-size:1.05rem; margin:0; }
+.viewer-group-head p { white-space:pre-line; color:#64748b; font-size:.92rem; line-height:1.65; margin:.35rem 0 0; }
+.viewer-group-grid { display:grid; grid-template-columns:1fr; gap:12px; }
+@media (min-width:640px){ .viewer-group-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .handle { cursor:grab; padding:6px 8px; border-radius:10px; background:#e2e8f0; color:#334155; user-select:none; touch-action:none; }
+  .thumb { width:80px; height:80px; border-radius:12px; overflow:hidden; background:#e2e8f0; flex:none; display:flex; align-items:center; justify-content:center; font-size:12px; color:#64748b; }
+  .thumb.has-image { background:#f8fafc; }
+  .thumb img { width:100%; height:100%; object-fit:contain; display:block; background:#f8fafc; }
+  .progress { height:8px; background:rgba(148,163,184,.35); border-radius:9999px; overflow:hidden; }
+  .bar { height:100%; width:0; background:#0f172a; transition:width .25s ease; }
+  .chip { font-size:12px; padding:4px 10px; border-radius:9999px; background:#f1f5f9; color:#334155; }
+  .upload-note { font-size:12px; color:#64748b; line-height:1.45; }
+  .upload-status { font-size:12px; color:#475569; min-height:1.25rem; }
+  .upload-status.ok { color:#047857; }
+  .upload-status.warn { color:#b45309; }
+  .upload-status.error { color:#b91c1c; }
+  .caption-assist { border:1px solid rgba(148,163,184,.32); background:rgba(248,250,252,.85); border-radius:.85rem; padding:.65rem .7rem; }
+  .caption-assist-title { font-size:11px; color:#64748b; margin-bottom:.4rem; font-weight:700; }
+  .caption-focus-btn, .caption-suggestion-btn { font-size:12px; line-height:1.35; padding:.38rem .62rem; border-radius:9999px; border:1px solid rgba(148,163,184,.48); background:#fff; color:#334155; text-align:left; }
+  .caption-focus-btn.is-active { background:#0f172a; border-color:#0f172a; color:#fff; }
+  .caption-suggestion-btn { border-style:dashed; background:#f8fafc; }
+  .caption-suggestion-btn:hover { background:#e2e8f0; }
+  .caption-empty-note { font-size:12px; color:#94a3b8; }
+
+  /* 檔案選擇器改為自訂樣式，避免手機原生 input[type=file] 撐破版面 */
+  .row, .row * { box-sizing:border-box; }
+  .row > .flex-1, .caption-assist, .caption-input { min-width:0; max-width:100%; }
+  .file-picker-ui{
+    width:100%;
+    max-width:100%;
+    display:flex;
+    align-items:center;
+    gap:.65rem;
+    padding:.58rem .7rem;
+    border-radius:.75rem;
+    border:1px solid rgba(100,116,139,.6);
+    background:rgba(255,255,255,.75);
+    cursor:pointer;
+    overflow:hidden;
+  }
+  .file-picker-ui input[type=file]{
+    position:absolute;
+    width:1px;
+    height:1px;
+    opacity:0;
+    pointer-events:none;
+  }
+  .file-picker-btn{
+    flex:0 0 auto;
+    border:1px solid rgba(100,116,139,.55);
+    border-radius:.55rem;
+    padding:.45rem .7rem;
+    background:#fff;
+    font-weight:700;
+    color:#0f172a;
+    white-space:nowrap;
+  }
+  .file-picker-name{
+    min-width:0;
+    flex:1 1 auto;
+    color:#475569;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  /* 2026-06 mobile overflow hotfix: selected service type expands caption tools.
+     Keep every intermediate grid/flex wrapper shrinkable, then make mobile caption buttons wrap inside the card instead of widening the page. */
+  #items,
+  #items .group-card,
+  #items .group-items,
+  #items .row,
+  #items .row > .flex-1,
+  #items .row .grid,
+  #items .photo-cover-line,
+  #items .file-picker-ui,
+  #items .caption-assist,
+  #items .caption-focus-options,
+  #items .caption-suggestions,
+  #items .caption-input{
+    min-width:0 !important;
+    max-width:100% !important;
+    box-sizing:border-box !important;
+  }
+  #items .row{
+    width:100% !important;
+    overflow:hidden;
+  }
+  #items .row .grid,
+  #items .file-picker-ui,
+  #items .caption-assist,
+  #items .caption-input{
+    width:100% !important;
+  }
+  #items .caption-focus-btn,
+  #items .caption-suggestion-btn{
+    min-width:0 !important;
+    max-width:100% !important;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+  }
+
+
+  .btn-desc-template {
+    font-size:11px;
+    padding:0.25rem 0.6rem;
+    border-radius:9999px;
+    border:1px dashed rgba(148,163,184,.9);
+    background:rgba(248,250,252,.9);
+    color:#475569;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn-desc-template:hover {
+    background:#e2e8f0;
+  }
+  .btn-desc-template-manage {
+    border-style:solid;
+    background:#0f172a;
+    color:#fff;
+  }
+  .desc-template-panel textarea {
+    min-height:120px;
+  }
+  .desc-generator-panel {
+    border:1px solid rgba(14,165,233,.22);
+    background:linear-gradient(135deg, rgba(240,249,255,.92), rgba(248,250,252,.92));
+    border-radius:1rem;
+    padding:.85rem;
+  }
+  .desc-generator-title {
+    font-size:13px;
+    font-weight:800;
+    color:#0f172a;
+  }
+  .desc-generator-hint {
+    font-size:11px;
+    color:#64748b;
+    line-height:1.5;
+  }
+  .desc-generator-panel .mini-label {
+    display:block;
+    font-size:11px;
+    color:#475569;
+    margin-bottom:.25rem;
+    font-weight:700;
+  }
+  .btn-desc-generate {
+    font-size:12px;
+    padding:.52rem .78rem;
+    border-radius:.85rem;
+    border:1px solid rgba(148,163,184,.55);
+    background:#fff;
+    color:#334155;
+    font-weight:700;
+  }
+  .btn-desc-generate.primary {
+    background:#0f172a;
+    color:#fff;
+    border-color:#0f172a;
+  }
+  .btn-desc-generate:hover {
+    background:#e2e8f0;
+  }
+  .btn-desc-generate.primary:hover {
+    background:#1e293b;
+  }
+  .desc-preview-wrap {
+    margin-top:.75rem;
+    border:1px dashed rgba(14,165,233,.35);
+    background:rgba(255,255,255,.78);
+    border-radius:.9rem;
+    padding:.75rem;
+  }
+  .desc-preview-title {
+    font-size:12px;
+    font-weight:800;
+    color:#0f172a;
+    margin-bottom:.25rem;
+  }
+  .desc-preview-note {
+    font-size:11px;
+    color:#64748b;
+    line-height:1.45;
+    margin-bottom:.5rem;
+  }
+  .desc-preview-textarea {
+    min-height:110px;
+    font-size:13px;
+    line-height:1.6;
+    background:#fff;
+  }
+
+  @media (max-width: 640px){
+    html, body{
+      max-width:100%;
+      overflow-x:hidden;
+    }
+    body{
+      font-size:14px;
+    }
+    header > div{
+      align-items:flex-start;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    #admin-panel{
+      margin-left:0;
+      width:100%;
+      justify-content:flex-start;
+      margin-top:4px;
+      gap:6px;
+    }
+    #admin-panel input{
+      width:100%;
+      max-width:160px;
+    }
+    main{
+      padding-top:1rem;
+      padding-bottom:2rem;
+    }
+    .card{
+      border-radius:1rem;
+      padding:1rem;
+    }
+    .btn{
+      font-size:0.875rem;
+      padding:0.62rem 0.9rem;
+      min-height:44px;
+    }
+    .input{
+      font-size:16px;
+      padding:0.72rem 0.9rem;
+      min-width:0;
+    }
+
+    /* 手機版：群組與照片改成卡片式直向排版，避免內容被擠成一字一行 */
+    .group-card{
+      padding:12px;
+      border-radius:1rem;
+    }
+    .group-head{
+      flex-direction:column;
+      align-items:stretch;
+      gap:10px;
+    }
+    .group-head .remove-group,
+    .group-tools .btn,
+    .group-tools label{
+      width:100%;
+    }
+    .group-tools{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:8px;
+    }
+    .group-items{
+      gap:14px;
+    }
+    .row{
+      display:grid !important;
+      grid-template-columns:48px minmax(0,1fr) auto;
+      align-items:start !important;
+      gap:10px !important;
+      padding:12px !important;
+      border-radius:1rem;
+      background:rgba(255,255,255,.82);
+    }
+    .row > .handle{
+      grid-column:1;
+      grid-row:1;
+      width:44px;
+      height:44px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:0;
+      font-size:18px;
+    }
+    .row > .mobile-photo-title{
+      grid-column:2;
+      grid-row:1;
+      display:flex !important;
+      align-items:center;
+      min-height:44px;
+      font-size:13px;
+      font-weight:800;
+      color:#0f172a;
+    }
+    .row > .remove{
+      grid-column:3;
+      grid-row:1;
+      width:auto;
+      min-width:72px;
+      min-height:44px;
+      padding:0.55rem 0.8rem;
+      white-space:nowrap;
+    }
+    .row > .thumb{
+      grid-column:1 / -1;
+      grid-row:2;
+      width:100% !important;
+      height:180px !important;
+      border-radius:1rem;
+      font-size:14px;
+    }
+    /* 手機版照片預覽改為完整顯示，不再用固定高度裁切清洗前後拼接圖 */
+    .row > .thumb.has-image{
+      height:auto !important;
+      min-height:0 !important;
+      align-items:stretch;
+    }
+    .row > .thumb.has-image img{
+      width:100% !important;
+      height:auto !important;
+      max-height:none !important;
+      object-fit:contain !important;
+    }
+    .row > .flex-1{
+      grid-column:1 / -1;
+      grid-row:3;
+      width:100% !important;
+      min-width:0 !important;
+    }
+    .photo-cover-line{
+      width:100%;
+      justify-content:flex-start;
+      gap:10px !important;
+      padding:2px 0;
+    }
+    .photo-cover-line label{
+      min-height:38px;
+      padding:.25rem 0;
+      white-space:nowrap;
+    }
+    .photo-file-input{
+      width:100% !important;
+      min-height:46px;
+    }
+    .file-picker-ui{
+      min-height:46px;
+      flex-direction:column;
+      align-items:stretch;
+      gap:.5rem;
+      padding:.65rem;
+    }
+    .file-picker-btn{
+      width:fit-content;
+      max-width:100%;
+    }
+    .file-picker-name{
+      width:100%;
+      white-space:normal;
+      overflow-wrap:anywhere;
+      line-height:1.45;
+    }
+    .upload-note,
+    .upload-status{
+      font-size:13px;
+      line-height:1.55;
+    }
+    .caption-assist{
+      width:100%;
+      max-width:100%;
+      padding:.7rem;
+      overflow:hidden;
+    }
+    .caption-focus-options{
+      display:grid !important;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:8px !important;
+      width:100% !important;
+      max-width:100% !important;
+      overflow:visible !important;
+      padding-bottom:0;
+    }
+    .caption-suggestions{
+      display:grid !important;
+      grid-template-columns:1fr;
+      gap:8px !important;
+      width:100% !important;
+      max-width:100% !important;
+      overflow:visible !important;
+      padding-bottom:0;
+    }
+    .caption-focus-options.hidden{
+      display:none !important;
+    }
+    .caption-focus-btn,
+    .caption-suggestion-btn{
+      width:100% !important;
+      max-width:100% !important;
+      min-width:0 !important;
+      white-space:normal;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+      font-size:13px;
+      line-height:1.45;
+      padding:.55rem .75rem;
+      text-align:left;
+    }
+    .caption-suggestion-btn{
+      min-width:0 !important;
+    }
+    .caption-input{
+      width:100% !important;
+      min-height:112px;
+      line-height:1.65;
+      resize:vertical;
+    }
+  }
+</style>
+<style>
+  @media (prefers-reduced-motion: reduce){
+    * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+</style>
+
+<!-- 日期隱藏/顯示（沿用你現有機制） -->
+<style>.work-date{display:none !important;}.show-dates .work-date{display:inline !important;}time[datetime].work-date{display:none !important;}.show-dates time[datetime].work-date{display:inline !important;}</style>
+
+<!-- PWA：可加入主畫面 / 安裝成類 APP -->
+<link rel="manifest" href="/manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png"/>
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"/>
+<meta name="application-name" content="自然大叔"/>
+<meta name="apple-mobile-web-app-title" content="自然大叔"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="msapplication-TileColor" content="#0f172a"/>
+
+<link rel="stylesheet" href="/assets/nu-ui.css?v=1"/>
+<script src="/assets/nu-ui.js?v=1"></script>
+</head>
+
+<body class="nu-editor-page min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 text-slate-900">
+<header class="sticky top-0 z-30 backdrop-blur bg-white/80 border-b border-slate-200/60">
+  <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
+    <img src="/assets/brand/logo-mark-64.webp" srcset="/assets/brand/logo-mark-64.webp 1x, /assets/brand/logo-mark-128.webp 2x" width="64" height="64" alt="自然大叔" class="h-16 w-16 rounded-xl object-contain" decoding="async" fetchpriority="high"/>
+    <div class="leading-tight">
+      <div class="font-semibold">自然大叔 Natural Uncle</div>
+      <div class="text-[12px] text-slate-500">清洗前後拼貼照片分享</div>
+    </div>
+
+    <div class="ml-auto flex items-center gap-2">
+      <a href="gallery.html" class="btn btn-ghost tap" aria-label="回到照片清單">照片清單</a>
+
+      <!-- ▶︎▶︎ 管理員登入面板（新增） ◀︎◀︎ -->
+      <div class="flex items-center gap-2" id="admin-panel">
+      <div id="admin-logged-out" class="flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+          <input id="admin-pass" type="password" autocomplete="current-password" aria-label="管理密碼" class="input w-36" placeholder="管理密碼"/>
+          <button id="admin-login-btn" type="button" class="btn btn-ghost">登入</button>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-slate-600 select-none">
+          <input type="checkbox" id="remember-admin-pass" />
+          <span>已儲存（記住密碼）</span>
+        </label>
+      </div>
+      <div id="admin-logged-in" class="hidden items-center gap-2">
+        <span class="text-sm px-2 py-1 rounded bg-green-100 text-green-700">已登入</span>
+        <button id="admin-logout-btn" type="button" class="btn btn-ghost">登出</button>
+      </div>
+    </div>
+    <!-- 管理員登入面板 End -->
+    </div>
+  </div>
+</header>
+
+<main class="max-w-3xl mx-auto px-4 py-6">
+  <section id="editor" class="card p-5">
+    <h1 id="editor-title" class="text-xl font-bold mb-4">建立分享</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div><label class="block text-sm mb-1 text-slate-600">案件/地點</label><input id="title" class="input" aria-label="案件或地點" placeholder="例如：台北王小姐"/></div>
+      <div><label class="block text-sm mb-1 text-slate-600">服務日期</label><input id="date" type="date" aria-label="服務日期" class="input"/></div>
+    </div>
+
+    <div class="mt-4">
+      <label class="block text-sm mb-1 text-slate-600">案件說明（選填）</label>
+      <textarea id="desc" class="input" rows="4" placeholder="例：頂樓水塔多年未清洗，本次重點是除泥沙與消毒…"></textarea>
+      <div class="mt-2 flex flex-wrap items-center gap-1 text-[11px] text-slate-500">
+        <span class="mr-1">固定範本快速插入：</span>
+        <div id="desc-template-list" class="flex flex-wrap items-center gap-1"></div>
+        <button type="button" id="manage-desc-templates" class="btn-desc-template btn-desc-template-manage">管理範本</button>
+      </div>
+      <div id="desc-generator-panel" class="desc-generator-panel mt-3">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+          <div>
+            <div class="desc-generator-title">智慧產生案件說明</div>
+            <div class="desc-generator-hint">每次會重新組合不同句型；可依下方設備/區域資料自動帶入樓層、位置、類別、品牌，讓每篇案例不要都長一樣。</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="mini-label" for="desc-generate-type">服務類型</label>
+            <select id="desc-generate-type" class="input py-2 text-sm">
+              <option value="auto">自動判斷下方設備</option>
+              <option value="aircon">冷氣清洗</option>
+              <option value="washer">直立式洗衣機清洗</option>
+              <option value="tank">水塔清洗</option>
+              <option value="pipe">自來水管線清洗</option>
+              <option value="mixed">多項清洗</option>
+            </select>
+          </div>
+          <div>
+            <label class="mini-label" for="desc-generate-tone">說明語氣</label>
+            <select id="desc-generate-tone" class="input py-2 text-sm">
+              <option value="natural">自然專業</option>
+              <option value="friendly">親切口語</option>
+              <option value="short">簡短版</option>
+              <option value="detailed">詳細版</option>
+            </select>
+          </div>
+        </div>
+        <label class="mt-2 inline-flex items-center gap-2 text-xs text-slate-600 select-none">
+          <input id="desc-use-groups" type="checkbox" checked class="accent-sky-600" />
+          <span>帶入下方設備/區域資料</span>
+        </label>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button type="button" id="generate-desc-replace" class="btn-desc-generate primary">產生並覆蓋說明</button>
+          <button type="button" id="generate-desc-reroll" class="btn-desc-generate">換一版預覽</button>
+          <button type="button" id="generate-desc-append" class="btn-desc-generate">加在原文後面</button>
+        </div>
+        <div id="desc-generated-preview-wrap" class="desc-preview-wrap hidden">
+          <div class="desc-preview-title">待加入的說明預覽</div>
+          <div class="desc-preview-note">按「換一版預覽」只會更新這裡，不會動到上方案件說明；確認後再按「加在原文後面」。也可以直接修改這段預覽文字再加入。</div>
+          <textarea id="desc-generated-preview" class="input desc-preview-textarea" rows="4" placeholder="這裡會顯示準備加入的說明文字"></textarea>
+        </div>
+      </div>
+      <div id="desc-template-panel" class="desc-template-panel hidden mt-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <div class="text-sm font-bold text-slate-800">常用說明範本管理</div>
+            <div class="text-xs text-slate-500">可修改既有範本，也可以新增自己的固定文案；資料會存在目前這台裝置的瀏覽器。</div>
+          </div>
+          <button type="button" id="close-desc-template-panel" class="btn btn-ghost tap px-3 py-1.5 text-xs">關閉</button>
+        </div>
+        <div class="grid gap-2">
+          <div>
+            <label class="block text-xs mb-1 text-slate-600">選擇要修改的範本</label>
+            <select id="desc-template-select" class="input py-2 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs mb-1 text-slate-600">範本名稱</label>
+            <input id="desc-template-name" class="input py-2 text-sm" placeholder="例如：冷氣清洗（住家）" />
+          </div>
+          <div>
+            <label class="block text-xs mb-1 text-slate-600">範本文案</label>
+            <textarea id="desc-template-content" class="input text-sm" rows="5" placeholder="輸入會快速插入案件說明的固定文案"></textarea>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="save-desc-template" class="btn btn-primary tap px-3 py-2 text-sm">儲存目前範本</button>
+            <button type="button" id="add-desc-template" class="btn btn-ghost tap px-3 py-2 text-sm">新增為新範本</button>
+            <button type="button" id="delete-desc-template" class="btn btn-ghost tap px-3 py-2 text-sm">刪除範本</button>
+            <button type="button" id="reset-desc-templates" class="btn btn-ghost tap px-3 py-2 text-sm">還原預設範本</button>
+          </div>
+          <div class="mt-2 rounded-xl border border-dashed border-slate-300 bg-white/70 p-3">
+            <div class="text-xs font-bold text-slate-700 mb-1">範本備份 / 還原</div>
+            <div class="text-[11px] text-slate-500 mb-2">可將目前範本下載成 JSON 備份；換新裝置後再匯入還原。第一版匯入會覆蓋目前範本。</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="export-desc-templates" class="btn btn-ghost tap px-3 py-2 text-sm">下載備份</button>
+              <button type="button" id="import-desc-templates-btn" class="btn btn-ghost tap px-3 py-2 text-sm">匯入還原</button>
+              <input id="import-desc-templates-file" type="file" accept="application/json,.json" class="hidden" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <label class="block text-sm mb-2 text-slate-600">設備/區域群組照片</label>
+      <p class="text-xs text-slate-500 mb-3">先建立一台冷氣、洗衣機或水塔群組，只要在群組填一次樓層、安裝位置、清洗類別、品牌、機型／型號與設備備註，該群組內照片會共用這些資訊；每張前後拼接對比照片也可快速套用成果說明，或自行輸入。</p>
+      <div id="items" class="space-y-4"></div>
+      <div class="flex flex-wrap gap-2 mt-2">
+        <button id="addGroup" class="btn btn-ghost tap">＋ 新增一個設備/區域</button>
+      </div>
+      <p class="text-xs text-slate-500 mt-2">支援 JPG/PNG/WebP。原圖單檔 ≤ 30MB，送出時會自動壓縮至長邊 1920px 以內並重試上傳。每個群組內可拖曳左側「⋮⋮」手把調整照片順序。</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+      <div>
+        <label class="block text-sm mb-1 text-slate-600">標籤（選填）</label>
+        <div id="tag-quick-options" class="flex flex-wrap gap-2 mb-2" aria-label="常用標籤快速選擇">
+          <button type="button" class="tag-quick-btn btn btn-ghost tap px-3 py-2 text-sm" data-tag="冷氣" aria-pressed="false">冷氣</button>
+          <button type="button" class="tag-quick-btn btn btn-ghost tap px-3 py-2 text-sm" data-tag="直立式洗衣機" aria-pressed="false">直立式洗衣機</button>
+          <button type="button" class="tag-quick-btn btn btn-ghost tap px-3 py-2 text-sm" data-tag="水塔" aria-pressed="false">水塔</button>
+          <button type="button" class="tag-quick-btn btn btn-ghost tap px-3 py-2 text-sm" data-tag="自來水管線" aria-pressed="false">自來水管線</button>
+        </div>
+        <input id="tags" class="input" placeholder="點選上方常用標籤，或自行輸入；多項以「、」分隔"/>
+        <p class="text-xs text-slate-500 mt-1">可重複點選取消標籤；例如：冷氣、直立式洗衣機。</p>
+      </div>
+      <div><label class="block text-sm mb-1 text-slate-600">網址代碼（選填）</label><input id="slug" class="input" placeholder="留空自動產生，例如：20260528-001"/></div>
+    <div class="mt-2 flex items-center gap-2 text-xs text-slate-600">
+      <input id="hidden" type="checkbox" class="w-4 h-4 border-slate-300 rounded"/>
+      <label for="hidden">建立後先設為「隱藏」，不在作品清單中公開顯示</label>
+    </div>
+
+    </div>
+
+    <div class="mt-5 flex items-center gap-3">
+      <button id="upload" class="btn btn-primary tap">上傳全部並產生連結</button>
+      <a id="cancel-edit" href="gallery.html" class="btn btn-ghost tap hidden">取消編輯</a>
+      <div class="grow progress"><div id="bar" class="bar"></div></div>
+      <span id="progress" class="text-sm text-slate-600 min-w-[5rem]"></span>
+    </div>
+  </section>
+
+  <section id="viewer" class="hidden">
+    <article class="card overflow-hidden">
+      <div class="p-5 border-b border-slate-200/60">
+        <div class="flex items-start gap-3">
+          <div class="grow">
+            <h2 id="v-title" class="text-xl md:text-2xl font-semibold"></h2>
+            <p class="text-sm text-slate-600 mt-1"><span id="v-date"></span></p>
+            <div id="v-tags" class="flex flex-wrap gap-2 mt-2"></div>
+          </div>
+          <a id="downloadZip" class="btn btn-ghost tap" target="_blank" rel="noopener">下載全部（ZIP）</a>
+        </div>
+      </div>
+      <div id="v-desc-wrap" class="viewer-desc-wrap hidden">
+        <div class="text-sm font-semibold text-slate-700 mb-2">案件說明</div>
+        <div id="v-desc" class="viewer-desc-box"></div>
+      </div>
+      <div id="gallery" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4"></div>
+
+      <div id="share-link" class="hidden px-5 pb-4">
+        <div class="card p-4 flex flex-col md:flex-row md:items-center gap-3">
+          <input id="share-url" aria-label="分享網址" class="input md:flex-1" readonly />
+          <button id="copy-link" class="btn btn-primary tap md:w-auto w-full">複製連結</button>
+          <button id="copy-line-after-create" class="btn btn-ghost tap md:w-auto w-full" type="button">複製 LINE 文案</button>
+        </div>
+      </div>
+
+      <div class="px-5 pb-5">
+        <a id="back-to-create" href="#/new" class="btn btn-primary tap w-full text-center" aria-label="返回拼貼建立頁">＋ 返回建立新拼貼</a>
+      </div>
+
+      <div class="p-5 border-t border-slate-200/60 text-center">
+        <img src="/assets/brand/logo-wordmark-h64.webp" srcset="/assets/brand/logo-wordmark-h64.webp 1x, /assets/brand/logo-wordmark-h128.webp 2x" width="201" height="64" alt="自然大叔 Natural Uncle" class="mx-auto mb-3 max-h-16" decoding="async" loading="lazy"/>
+        <p class="text-sm font-semibold">自然大叔 Natural Uncle 專業清淨職人</p>
+        <p class="text-sm mt-1">聯絡電話：<a href="tel:0912356331" class="text-blue-600">0912-356-331</a></p>
+      </div>
+    </article>
+  </section>
+</main>
+
+<!-- Copy link toast -->
+<div class="fixed inset-x-0 bottom-5 z-50 flex justify-center pointer-events-none">
+  <div
+    id="copy-toast" role="status" aria-live="polite"
+    class="pointer-events-auto max-w-xs rounded-full bg-slate-900/95 text-slate-50 text-sm px-4 py-2
+           shadow-lg border border-slate-700/60 flex items-center gap-2
+           opacity-0 translate-y-3 transition ease-out duration-200"
+  >
+    <span>已複製連結！</span>
+  </div>
+</div>
+
+<!-- Shared custom dialogs are provided by nu-ui.js -->
+<dialog id="lightbox" class="nu-lightbox" aria-label="圖片放大檢視">
+  <button type="button" class="close nu-lb-close" aria-label="關閉">×</button>
+  <div class="nu-lb-main"><img id="lb-img" alt="放大圖片" decoding="async"/><div id="lb-cap"></div></div>
+  <div class="nu-lb-controls">
+    <button type="button" class="navPrev" aria-label="上一張">‹ 上一張</button>
+    <span class="nu-lb-count" id="lb-count" aria-live="polite"></span>
+    <button type="button" class="navNext" aria-label="下一張">下一張 ›</button>
+  </div>
+</dialog>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const CLOUD_NAME="dvz4druzc";
+    const UPLOAD_PRESET="uncle-collage";
+    const MAX_MB=10; // Cloudinary 最終上傳檔案建議上限
+    const SOURCE_MAX_MB=30; // 原圖可先選較大檔，再由前端壓縮
+    const MAX_IMAGE_EDGE=1920;
+    const IMAGE_QUALITY=0.82;
+    const UPLOAD_RETRY_LIMIT=2;
+
+    const $=(s,r=document)=>r.querySelector(s);
+    const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+    const setProgress=m=>$('#progress').textContent=m||'';
+    const setBar=p=>$('#bar').style.width=Math.max(0,Math.min(100,p))+'%';
+    const fileSizeMB=file=>file ? (file.size/1024/1024).toFixed(2) : '0.00';
+    const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+    const slugify=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+    function dateSlugPrefix(dateValue){
+      const compact = String(dateValue || getTodayDateValue()).replace(/[^0-9]/g, '');
+      return /^\d{8}$/.test(compact) ? compact : String(getTodayDateValue()).replace(/-/g, '');
+    }
+    async function generateDateSequenceSlug(dateValue, token){
+      const url = new URL('/.netlify/functions/next-slug', location.origin);
+      url.searchParams.set('date', dateValue || getTodayDateValue());
+      const resp = await fetch(url.toString(), { cache: 'no-store', headers: { 'Authorization': 'Bearer ' + token } });
+      const data = await resp.json().catch(() => null);
+      if (!resp.ok || !data?.ok || !data?.slug) {
+        throw new Error(data?.error || '無法產生案件流水號，請重新登入後再試');
+      }
+      return data.slug;
+    }
+    let editingSlug = null;
+    let editingRecord = null;
+    function parseTags(value){
+      const seen = new Set();
+      return String(value || '').split(/[,，、\n\s]+/).map(tag => tag.trim()).filter(tag => {
+        if (!tag || seen.has(tag)) return false;
+        seen.add(tag);
+        return true;
+      });
+    }
+    function syncQuickTagButtons(tags){
+      const normalized = Array.isArray(tags) ? tags : parseTags(tags);
+      $$('.tag-quick-btn').forEach(btn => {
+        const selected = normalized.includes(btn.dataset.tag);
+        btn.setAttribute('aria-pressed', String(selected));
+        btn.classList.toggle('btn-primary', selected);
+        btn.classList.toggle('btn-ghost', !selected);
+      });
+    }
+    function setTags(tags){
+      const input = $('#tags');
+      if (!input) return;
+      const normalized = Array.isArray(tags) ? tags : parseTags(tags);
+      input.value = normalized.join('、');
+      syncQuickTagButtons(normalized);
+    }
+    function initQuickTags(){
+      const input = $('#tags');
+      if (!input) return;
+      $$('.tag-quick-btn').forEach(btn => btn.addEventListener('click', () => {
+        const tags = parseTags(input.value);
+        const chosen = btn.dataset.tag;
+        const next = tags.includes(chosen) ? tags.filter(tag => tag !== chosen) : [...tags, chosen];
+        setTags(next);
+      }));
+      input.addEventListener('input', () => syncQuickTagButtons(parseTags(input.value)));
+      input.addEventListener('change', () => setTags(parseTags(input.value)));
+      input.addEventListener('blur', () => setTags(parseTags(input.value)));
+      setTags(input.value);
+    }
+    initQuickTags();
+    function showCopyToast(msg = '已複製連結！') {
+      const el = $('#copy-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-3');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(el._hideTimer);
+      el._hideTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-3');
+      }, 2000);
+    }
+
+
+    function showAlert(message) { return NUUI.alert(message); }
+
+    function transform(url, opts){
+      if(!url) return url;
+      const i=url.indexOf('/upload/');
+      if(i<0) return url;
+      const inject = opts || 'f_auto,q_auto';
+      return url.slice(0,i+8)+inject+'/'+url.slice(i+8);
+    }
+    const galleryUrl = (u)=> transform(u, 'f_auto,q_auto,c_limit,w_900');
+    const lightboxUrl = (u)=> transform(u, 'f_auto,q_auto,c_limit,w_1600');
+
+    /* ====== 管理員登入工具（新增） ====== */
+    const TOKEN_KEY = 'adminToken'; // 與 gallery 使用相同 key
+    function getToken(){ try{ return localStorage.getItem(TOKEN_KEY) || ''; }catch{ return ''; } }
+    function setToken(t){ try{ if(t) localStorage.setItem(TOKEN_KEY,t); }catch{} }
+    function clearToken(){ try{ localStorage.removeItem(TOKEN_KEY); }catch{} }
+   
+    // 案件說明常用範例快速插入：可編輯 / 可新增範本
+    const DESC_TEMPLATE_STORAGE_KEY = 'uncle_desc_templates_v1';
+    const DEFAULT_DESC_TEMPLATES = [
+  {
+    id: 'ac-normal',
+    name: '冷氣｜一般保養',
+    content: '本次清洗的冷氣為住家日常使用設備，使用一段時間後，濾網、出風口與內部風鼓已有灰塵與髒污累積。這次針對室內機進行拆洗與高壓沖洗，將內部髒污清潔乾淨，協助恢復出風順暢度，也讓日後使用時更加清爽。'
+  },
+  {
+    id: 'ac-smell',
+    name: '冷氣｜異味改善',
+    content: '客戶反映冷氣開啟時有悶味或異味，因此本次清潔重點放在出風口、風鼓、鰭片與排水區域。拆開後可見內部已有灰塵與霉斑附著，經過細部刷洗與高壓沖洗後，降低異味來源，讓吹出的風更加乾淨清爽。'
+  },
+  {
+    id: 'ac-heavy-new',
+    name: '冷氣｜多年未清',
+    content: '此台冷氣已有一段時間未進行深度保養，內部風鼓、出風口與鰭片可見明顯灰塵與黑垢堆積。本次透過分解清潔與高壓沖洗，將長期累積的髒污完整帶出，也讓冷氣外觀與內部狀態都恢復乾淨。'
+  },
+  {
+    id: 'ac-weak-wind',
+    name: '冷氣｜風量變弱',
+    content: '本次清洗的冷氣使用時有風量變弱、出風不夠順的情況。拆開後可見濾網、風鼓與出風口已有灰塵阻塞，影響空氣流通。這次針對內部結構加強清洗，將附著髒污清除，讓出風狀態更順暢。'
+  },
+  {
+    id: 'ac-rent',
+    name: '冷氣｜租屋入住前清潔',
+    content: '本次為租屋入住前的冷氣清潔，因設備已由前一位使用者使用過一段時間，內部狀況較不容易從外觀看出。透過拆洗檢查與高壓沖洗，將風鼓、出風口與濾網累積的灰塵髒污清除，讓入住後使用更加安心。'
+  },
+  {
+    id: 'washer-normal',
+    name: '洗衣機｜一般保養',
+    content: '直立式洗衣機長期使用後，內槽與外槽之間容易累積棉絮、洗劑殘留與污垢。本次將洗衣槽拆卸後進行深度清潔，針對內桶、外槽、底盤與排水區域加強沖洗，讓洗衣機內部恢復乾淨狀態。'
+  },
+  {
+    id: 'washer-black-dirt',
+    name: '洗衣機｜槽內黑垢',
+    content: '本次清洗的洗衣機內外槽之間已有明顯黑垢與污泥累積，這些髒污平時不容易直接看見，但會隨著洗衣過程殘留在槽內。經過拆卸、刷洗與高壓沖洗後，將槽壁、底盤與細縫中的髒污完整清出。'
+  },
+  {
+    id: 'washer-smell',
+    name: '洗衣機｜異味改善',
+    content: '客戶反映洗衣機使用時有悶味，清洗時發現內槽、外槽與排水區域已有棉絮、污泥與洗劑殘留堆積。本次透過拆洗方式清潔內部死角，降低異味來源，也讓日後洗衣時的使用感受更加清爽。'
+  },
+  {
+    id: 'washer-fluff',
+    name: '洗衣機｜棉絮污泥較多',
+    content: '此台洗衣機因長期清洗衣物，槽內累積了較多棉絮、污泥與洗劑殘留。這次將內桶拆出後，針對外槽、底盤、濾網與排水周邊進行細部清潔，把藏在內部的髒污完整沖洗出來。'
+  },
+  {
+    id: 'washer-moving',
+    name: '洗衣機｜搬家前後清潔',
+    content: '本次為搬家前後的洗衣機清潔，設備在移動或重新使用前，先將內部累積的棉絮、污垢與洗劑殘留清理乾淨。透過拆洗可以更清楚檢查槽內狀況，也讓之後使用時更加乾淨放心。'
+  },
+  {
+    id: 'tank-normal',
+    name: '水塔｜一般保養',
+    content: '本次進行住家水塔定期清洗，清洗前可見底部已有些微沉積物與內壁附著髒污。作業時先將水位排放，再針對水塔內壁、底部與邊角進行刷洗與沖洗，協助維持日常用水環境的乾淨。'
+  },
+  {
+    id: 'tank-heavy',
+    name: '水塔｜多年未洗',
+    content: '此水塔已有一段時間未清洗，內壁與底部可見較明顯的沉積物、水垢與髒污。本次進行內部刷洗、底部泥沙清除與多次清水沖洗，將長期累積的髒污帶出，讓水塔內部恢復較乾淨的狀態。'
+  },
+  {
+    id: 'tank-sand',
+    name: '水塔｜底部泥沙',
+    content: '本次水塔清洗可見底部有泥沙與沉積物累積，部分邊角也有髒污附著。清洗時先排放水位，再以人工刷洗搭配清水沖洗，將底部沉積物與內壁髒污清除，讓水塔內部環境更加乾淨。'
+  },
+  {
+    id: 'tank-scale',
+    name: '水塔｜內壁水垢',
+    content: '本次清洗重點在水塔內壁與底部髒污處理，清洗前可見內壁有水垢與附著物堆積。作業時針對內壁、邊角與底部進行刷洗，再以清水反覆沖洗，將附著髒污清理乾淨，方便後續定期保養。'
+  },
+  {
+    id: 'multi-service',
+    name: '綜合清潔｜多項設備',
+    content: '本次案件包含多項設備清潔，依照現場狀況逐一檢查並安排作業。每項設備在使用一段時間後，都會在不同位置累積灰塵、污垢或殘留物，因此本次針對各設備的重點區域進行拆洗、刷洗與沖洗，讓整體使用環境更加清爽乾淨。'
+  }
+];
+    let descTemplates = [];
+
+    function normalizeDescTemplates(list){
+      if(!Array.isArray(list)) return DEFAULT_DESC_TEMPLATES.map(t=>({...t}));
+      return list
+        .filter(t=>t && String(t.name||'').trim() && String(t.content || t.text || '').trim())
+        .map(t=>({
+          id: String(t.id || ('tpl-' + Date.now() + '-' + Math.random().toString(16).slice(2))),
+          name: String(t.name || '').trim(),
+          content: String(t.content || t.text || '').trim()
+        }));
+    }
+
+    function loadDescTemplates(){
+      try{
+        const raw = localStorage.getItem(DESC_TEMPLATE_STORAGE_KEY);
+        if(raw){
+          descTemplates = normalizeDescTemplates(JSON.parse(raw));
+        } else {
+          descTemplates = DEFAULT_DESC_TEMPLATES.map(t=>({...t}));
+          saveDescTemplates();
+        }
+      }catch{
+        descTemplates = DEFAULT_DESC_TEMPLATES.map(t=>({...t}));
+      }
+      if(!descTemplates.length) descTemplates = DEFAULT_DESC_TEMPLATES.map(t=>({...t}));
+    }
+
+    function saveDescTemplates(){
+      try{ localStorage.setItem(DESC_TEMPLATE_STORAGE_KEY, JSON.stringify(descTemplates)); }catch{}
+    }
+
+    function buildDescTemplatesBackup(){
+      return {
+        type: 'natural-uncle-description-templates',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        templates: descTemplates.map(t=>({
+          id: t.id,
+          name: t.name,
+          content: t.content
+        }))
+      };
+    }
+
+    function downloadDescTemplatesBackup(){
+      const backup = buildDescTemplatesBackup();
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const dateText = new Date().toISOString().slice(0,10).replaceAll('-', '');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `natural-uncle-description-templates-${dateText}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    }
+
+    function readDescTemplatesBackupFile(file){
+      return new Promise((resolve, reject)=>{
+        if(!file) return reject(new Error('未選擇檔案'));
+        if(file.size > 1024 * 1024) return reject(new Error('檔案太大，請選擇正確的範本備份 JSON'));
+        const reader = new FileReader();
+        reader.onload = ()=>resolve(String(reader.result || ''));
+        reader.onerror = ()=>reject(new Error('讀取檔案失敗'));
+        reader.readAsText(file, 'utf-8');
+      });
+    }
+
+    function parseDescTemplatesBackup(text){
+      let data;
+      try{ data = JSON.parse(text); }
+      catch{ throw new Error('JSON 格式錯誤，請確認是範本備份檔'); }
+
+      const sourceList = Array.isArray(data) ? data : data?.templates;
+      if(!Array.isArray(sourceList)) throw new Error('找不到 templates 範本資料');
+
+      const normalized = normalizeDescTemplates(sourceList);
+      if(!normalized.length) throw new Error('備份檔內沒有可用範本');
+
+      const usedIds = new Set();
+      return normalized.map((tpl, index)=>{
+        let id = tpl.id || `tpl-import-${Date.now()}-${index}`;
+        if(usedIds.has(id)){
+          id = `tpl-import-${Date.now()}-${index}-${Math.random().toString(16).slice(2)}`;
+        }
+        usedIds.add(id);
+        return { ...tpl, id };
+      });
+    }
+
+    async function importDescTemplatesBackup(file){
+      try{
+        const text = await readDescTemplatesBackupFile(file);
+        const imported = parseDescTemplatesBackup(text);
+        if(!await NUUI.confirm(`確定匯入 ${imported.length} 個範本？\n\n匯入後會覆蓋目前所有範本。`, {title:"匯入範本",label:"確定匯入"})) return;
+        descTemplates = imported;
+        saveDescTemplates();
+        renderDescTemplateButtons();
+        refreshDescTemplateManager(descTemplates[0]?.id);
+        showCopyToast('範本已匯入還原');
+      }catch(err){
+        showAlert(err?.message || '匯入範本失敗');
+      }
+    }
+
+    function insertDescTemplate(tpl){
+      const textarea = document.getElementById('desc');
+      if(!textarea || !tpl?.content) return;
+      const current = textarea.value.trim();
+      textarea.value = current ? (textarea.value.replace(/\s*$/, '') + '\n\n' + tpl.content) : tpl.content;
+      textarea.focus();
+    }
+
+    function renderDescTemplateButtons(){
+      const list = document.getElementById('desc-template-list');
+      if(!list) return;
+      list.innerHTML = '';
+      descTemplates.forEach(tpl=>{
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-desc-template';
+        btn.dataset.templateId = tpl.id;
+        btn.textContent = tpl.name;
+        btn.addEventListener('click', ()=>insertDescTemplate(tpl));
+        list.appendChild(btn);
+      });
+    }
+
+    function refreshDescTemplateManager(selectedId){
+      const select = document.getElementById('desc-template-select');
+      const nameInput = document.getElementById('desc-template-name');
+      const contentInput = document.getElementById('desc-template-content');
+      if(!select || !nameInput || !contentInput) return;
+      const currentId = selectedId || select.value || descTemplates[0]?.id || '';
+      select.innerHTML = '';
+      descTemplates.forEach(tpl=>select.appendChild(new Option(tpl.name, tpl.id)));
+      select.value = descTemplates.some(t=>t.id===currentId) ? currentId : (descTemplates[0]?.id || '');
+      const tpl = descTemplates.find(t=>t.id===select.value) || descTemplates[0];
+      nameInput.value = tpl?.name || '';
+      contentInput.value = tpl?.content || '';
+    }
+
+    function getDescTemplateForm(){
+      const name = document.getElementById('desc-template-name')?.value.trim() || '';
+      const content = document.getElementById('desc-template-content')?.value.trim() || '';
+      if(!name || !content){
+        showAlert('請填寫範本名稱與範本文案');
+        return null;
+      }
+      return { name, content };
+    }
+
+    function initDescTemplateManager(){
+      loadDescTemplates();
+      renderDescTemplateButtons();
+      refreshDescTemplateManager();
+
+      const panel = document.getElementById('desc-template-panel');
+      const manageBtn = document.getElementById('manage-desc-templates');
+      const closeBtn = document.getElementById('close-desc-template-panel');
+      const select = document.getElementById('desc-template-select');
+      const nameInput = document.getElementById('desc-template-name');
+      const contentInput = document.getElementById('desc-template-content');
+
+      manageBtn?.addEventListener('click', ()=>{
+        panel?.classList.toggle('hidden');
+        refreshDescTemplateManager();
+      });
+      closeBtn?.addEventListener('click', ()=>panel?.classList.add('hidden'));
+      select?.addEventListener('change', ()=>refreshDescTemplateManager(select.value));
+
+      document.getElementById('save-desc-template')?.addEventListener('click', ()=>{
+        const form = getDescTemplateForm();
+        if(!form) return;
+        const id = select?.value;
+        const idx = descTemplates.findIndex(t=>t.id===id);
+        if(idx >= 0){
+          descTemplates[idx] = { ...descTemplates[idx], ...form };
+        } else {
+          descTemplates.push({ id:'tpl-' + Date.now(), ...form });
+        }
+        saveDescTemplates();
+        renderDescTemplateButtons();
+        refreshDescTemplateManager(id);
+        showCopyToast('範本已儲存');
+      });
+
+      document.getElementById('add-desc-template')?.addEventListener('click', ()=>{
+        const form = getDescTemplateForm();
+        if(!form) return;
+        const id = 'tpl-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+        descTemplates.push({ id, ...form });
+        saveDescTemplates();
+        renderDescTemplateButtons();
+        refreshDescTemplateManager(id);
+        showCopyToast('已新增範本');
+      });
+
+      document.getElementById('delete-desc-template')?.addEventListener('click', async ()=>{
+        const id = select?.value;
+        const tpl = descTemplates.find(t=>t.id===id);
+        if(!tpl) return;
+        if(descTemplates.length <= 1){ showAlert('至少需要保留一個範本'); return; }
+        if(!await NUUI.confirm(`確定刪除「${tpl.name}」範本？`, {title:"刪除範本",label:"確定刪除",danger:true})) return;
+        descTemplates = descTemplates.filter(t=>t.id!==id);
+        saveDescTemplates();
+        renderDescTemplateButtons();
+        refreshDescTemplateManager();
+        showCopyToast('範本已刪除');
+      });
+
+      document.getElementById('reset-desc-templates')?.addEventListener('click', async ()=>{
+        if(!await NUUI.confirm('目前自訂與修改過的範本會被覆蓋。', {title:'還原預設範本',label:'確定還原',danger:true})) return;
+        descTemplates = DEFAULT_DESC_TEMPLATES.map(t=>({...t}));
+        saveDescTemplates();
+        renderDescTemplateButtons();
+        refreshDescTemplateManager();
+        showCopyToast('已還原預設範本');
+      });
+
+      document.getElementById('export-desc-templates')?.addEventListener('click', ()=>{
+        downloadDescTemplatesBackup();
+        showCopyToast('範本備份已下載');
+      });
+
+      const importBtn = document.getElementById('import-desc-templates-btn');
+      const importFile = document.getElementById('import-desc-templates-file');
+      importBtn?.addEventListener('click', ()=>importFile?.click());
+      importFile?.addEventListener('change', async ()=>{
+        const file = importFile.files?.[0];
+        await importDescTemplatesBackup(file);
+        importFile.value = '';
+      });
+
+      nameInput?.addEventListener('keydown', e=>{ if(e.key==='Enter') e.preventDefault(); });
+      contentInput?.addEventListener('keydown', e=>{ if((e.ctrlKey || e.metaKey) && e.key==='Enter') document.getElementById('save-desc-template')?.click(); });
+    }
+
+    /* ====== 智慧案件說明產生器 ====== */
+    const DESC_SERVICE_LABELS = {
+      aircon: '冷氣清洗',
+      washer: '直立式洗衣機清洗',
+      tank: '水塔清洗',
+      pipe: '自來水管線清洗',
+      mixed: '多項清洗'
+    };
+
+    const DESC_GENERATOR_BANK = {
+      aircon: {
+        opening: [
+          '本次服務針對冷氣室內機進行清潔保養。',
+          '這次協助客戶處理冷氣長時間使用後的內部髒污。',
+          '本案主要針對冷氣設備進行清洗與保養紀錄。',
+          '冷氣使用一段時間後，內部容易累積灰塵與潮濕髒污，本次安排完整清潔。'
+        ],
+        before: [
+          '清洗前可見濾網、出風口與內部可視區域已有灰塵、霉斑與使用痕跡累積。',
+          '設備內部因長期運轉，風鼓、鰭片與出風區域容易藏污納垢。',
+          '清潔前內部已有不同程度的髒污附著，容易影響使用時的空氣感受。',
+          '從清洗前照片可以看出，出風口與內部細節處已有明顯髒污累積。'
+        ],
+        process: [
+          '清洗過程中針對外殼、濾網、蒸發器、風鼓與可清潔區域逐一整理。',
+          '本次依現場狀況拆卸可清潔部件，再搭配沖洗方式加強內部重點區域。',
+          '針對容易累積灰塵與霉垢的位置加強處理，讓整體清潔更完整。',
+          '服務過程以保護周邊環境為前提，逐步完成拆洗、沖洗與復原。'
+        ],
+        after: [
+          '完成後整體潔淨度明顯提升，清洗前後差異清楚可見。',
+          '清洗後內部狀態恢復較乾淨的樣貌，後續使用也更讓人安心。',
+          '整理完成後，出風區域與可視部位的髒污已大幅改善。',
+          '從前後對比照片可以看出，設備內部整潔度有明顯提升。'
+        ],
+        ending: [
+          '建議後續依使用頻率定期保養，減少髒污長期堆積。',
+          '定期清洗有助於維持較好的使用品質，也能保留完整的保養紀錄。',
+          '後續可依季節與使用量安排清潔，讓設備維持較舒適的使用狀態。',
+          '本次照片可作為日後保養前後比對參考。'
+        ],
+        friendly: {
+          opening: [
+            '冷氣用久了，裡面多少都會累積灰塵和髒污，這次幫客戶做一次完整整理。',
+            '這次主要是幫客戶把冷氣內部長期累積的髒污清一清。',
+            '本次冷氣清洗重點，是把平常看不太到、但容易藏髒污的位置整理乾淨。'
+          ],
+          before: [
+            '清洗前可以看到出風口和內部細節處已經有不少使用痕跡。',
+            '冷氣長時間使用後，內部灰塵和霉垢容易慢慢堆積。',
+            '從照片可以看出，清洗前後的差異相當明顯。'
+          ],
+          process: [
+            '服務時會依照現場狀況拆洗可清潔部件，並針對重點髒污加強處理。',
+            '這次針對濾網、出風口、內部可視區域與細節處逐步清潔。',
+            '清洗過程會盡量把容易忽略的小地方一起整理到位。'
+          ],
+          after: [
+            '清完之後整體看起來乾淨許多，吹起來也更讓人安心。',
+            '完成後前後對比很清楚，內部整潔度提升不少。',
+            '整理完成後，設備恢復比較清爽的狀態。'
+          ],
+          ending: [
+            '日後只要依使用頻率定期保養，就能減少髒污越堆越厚。',
+            '也建議可以定期留下照片紀錄，之後比較保養狀況會更清楚。',
+            '這次清洗紀錄也能提供客戶日後保養時參考。'
+          ]
+        }
+      },
+      washer: {
+        opening: [
+          '本次服務針對直立式洗衣機進行拆洗保養。',
+          '這次協助客戶處理洗衣機內槽與零件長期累積的髒污。',
+          '本案主要針對洗衣槽內外部進行清潔與保養紀錄。',
+          '洗衣機長期接觸水氣、棉絮與洗劑殘留，本次安排拆洗整理。'
+        ],
+        before: [
+          '清洗前可見內槽、外槽與底盤區域有污垢、棉絮與黑色髒污累積。',
+          '洗衣槽夾層屬於平常不容易看見的位置，長期使用後容易藏污納垢。',
+          '拆開後可以看到內部已有不同程度的沉積髒污與使用痕跡。',
+          '清潔前內外槽之間已有明顯髒污附著，適合透過拆洗方式處理。'
+        ],
+        process: [
+          '清洗過程中拆卸可清潔部件，針對內桶、外槽、波輪、底盤與排水區域逐一整理。',
+          '本次依機況進行拆洗，並搭配刷洗與沖洗方式處理夾層髒污。',
+          '針對容易堆積棉絮、污泥與洗劑殘留的位置加強清潔。',
+          '服務過程會依序拆卸、清洗、檢查與復原，保留完整前後對照。'
+        ],
+        after: [
+          '完成後內外槽與零件整潔度明顯提升，前後差異清楚可見。',
+          '清洗後洗衣槽內部恢復較乾淨的狀態，後續洗衣也更安心。',
+          '整理完成後，原本附著的髒污已大幅改善。',
+          '從對比照片能清楚看到拆洗前後的整潔差異。'
+        ],
+        ending: [
+          '建議日後依使用頻率定期拆洗，減少污垢長期累積。',
+          '定期保養能讓洗衣槽維持較乾淨的狀態，也方便觀察後續使用情況。',
+          '本次清洗照片可作為日後保養週期判斷的參考。',
+          '後續若使用量較高，可縮短保養間隔，避免髒污累積過厚。'
+        ],
+        friendly: {
+          opening: [
+            '洗衣機平常看起來正常，但內槽夾層其實很容易累積髒污，這次幫客戶拆開來整理。',
+            '這次主要是幫客戶處理直立式洗衣機裡面看不到的藏污區域。',
+            '本次洗衣機拆洗，重點放在內外槽、底盤和容易卡髒污的位置。'
+          ],
+          before: [
+            '拆開後可以看到內部有不少棉絮、污垢和長期使用痕跡。',
+            '洗衣槽夾層平常清不到，時間久了髒污就會慢慢累積。',
+            '清洗前後照片可以很清楚看出差異。'
+          ],
+          process: [
+            '服務時會拆下可清潔部件，再把內桶、底盤和夾層髒污逐一處理。',
+            '這次針對內外槽、波輪和排水附近容易藏污的位置加強清潔。',
+            '清洗過程會邊拆邊整理，完成後再復原檢查。'
+          ],
+          after: [
+            '清完之後內部乾淨很多，整體狀態也更讓人放心。',
+            '完成後從照片就能看出，原本的髒污已經明顯改善。',
+            '整理完成後，洗衣槽恢復比較清爽的狀態。'
+          ],
+          ending: [
+            '建議可以定期拆洗，避免髒污越堆越厚。',
+            '這次紀錄也能讓客戶之後判斷保養時間更有依據。',
+            '後續依使用量安排保養，就能維持比較好的清潔狀態。'
+          ]
+        }
+      },
+      tank: {
+        opening: [
+          '本次服務針對水塔內部進行清洗保養。',
+          '這次協助客戶處理水塔底部沉積物與內壁髒污。',
+          '本案主要針對水塔內部狀況進行清潔與前後紀錄。',
+          '水塔長期使用後，底部與內壁容易累積沉澱物，本次安排清洗整理。'
+        ],
+        before: [
+          '清洗前可見底部有泥沙、沉積物或水垢痕跡，內壁也有使用後的附著髒污。',
+          '水塔內部長時間蓄水後，底部容易堆積肉眼可見的沉澱物。',
+          '從清洗前照片可以看出，塔底與內壁已有不同程度的髒污累積。',
+          '清潔前內部可見沉積物與水痕，適合安排定期清洗。'
+        ],
+        process: [
+          '清洗過程先排放水位，再針對內壁、底部與邊角位置刷洗整理。',
+          '本次依水塔狀況處理底部沉積物，並以清水反覆沖洗。',
+          '針對塔底與內壁容易沉積的位置加強清潔，讓整體狀態更乾淨。',
+          '服務過程包含放水、刷洗、沖洗與復原確認。'
+        ],
+        after: [
+          '完成後塔底與內壁整潔度明顯提升，清洗前後差異清楚可見。',
+          '清洗後內部沉積物已大幅清除，整體狀態恢復較乾淨。',
+          '整理完成後，水塔內部環境明顯改善。',
+          '從前後對比照片可以看出底部髒污已明顯減少。'
+        ],
+        ending: [
+          '建議後續依使用情況定期清洗，維持水塔內部整潔。',
+          '定期清洗能減少沉積物長期累積，也方便掌握水塔狀況。',
+          '本次照片可作為日後保養與清洗週期的參考。',
+          '後續可定期檢查塔內狀態，避免沉積物累積過久。'
+        ],
+        friendly: {
+          opening: [
+            '水塔平常比較少打開看，時間久了底部很容易累積沉澱物，這次幫客戶完整清洗。',
+            '這次主要是幫客戶整理水塔內部，處理塔底和內壁的髒污。',
+            '本次水塔清洗，重點放在底部沉積物和內壁附著髒污。'
+          ],
+          before: [
+            '清洗前可以看到塔底已有沉積物，內壁也有使用後的痕跡。',
+            '水塔長時間使用後，底部多少會累積泥沙和水垢。',
+            '從照片可以清楚看到清洗前後的差異。'
+          ],
+          process: [
+            '服務時會先處理水位，再把塔底、內壁和邊角位置刷洗乾淨。',
+            '這次針對沉積物較明顯的位置加強清潔，並反覆沖洗整理。',
+            '清洗過程會逐步刷洗與沖洗，確認整體狀態後再復原。'
+          ],
+          after: [
+            '清完後塔內乾淨許多，底部狀況也明顯改善。',
+            '完成後前後對比很清楚，水塔內部看起來更乾淨。',
+            '整理完成後，整體狀態比清洗前清爽許多。'
+          ],
+          ending: [
+            '建議可以固定一段時間檢查與清洗，避免沉積物越累積越多。',
+            '這次照片也能讓客戶之後安排保養時更有依據。',
+            '後續依使用狀況定期維護，就能更清楚掌握水塔內部狀態。'
+          ]
+        }
+      },
+      pipe: {
+        opening: [
+          '本次服務針對自來水管線進行清洗保養。',
+          '這次協助客戶處理管線長期使用後的沉積物與水色狀況。',
+          '本案主要針對居家管線清潔進行整理與紀錄。',
+          '管線長期使用後容易累積沉積物，本次安排清洗檢查。'
+        ],
+        before: [
+          '清洗前管線內部可能累積沉積物、水垢或鏽色水，出水狀況可作為觀察重點。',
+          '長期使用後，管線內容易因水質與材質狀況產生沉積痕跡。',
+          '清洗前可從排水與水色變化觀察管線內部累積狀況。',
+          '本次服務前已先確認現場用水與出水狀態。'
+        ],
+        process: [
+          '清洗過程依現場管線配置逐步處理，並觀察排出水色與沉積物變化。',
+          '本次透過管線清洗流程，將內部沉積物逐步帶出。',
+          '服務過程會配合現場出水點檢查，讓清洗紀錄更完整。',
+          '針對主要用水區域依序清洗與確認，保留前後狀況紀錄。'
+        ],
+        after: [
+          '完成後出水狀況與清洗紀錄可作為日後保養參考。',
+          '清洗後管線排出狀態較清楚，也方便客戶掌握後續使用情況。',
+          '整理完成後，整體管線清洗流程已完成並留下紀錄。',
+          '從清洗過程紀錄可觀察管線內部沉積物排出狀況。'
+        ],
+        ending: [
+          '建議後續依用水狀況定期檢查，必要時再安排保養。',
+          '若居家用水量較高，可依實際狀況評估後續清洗週期。',
+          '本次紀錄可提供日後比對水色與管線狀況。',
+          '後續可持續觀察出水狀態，作為保養安排依據。'
+        ]
+      },
+      mixed: {
+        opening: [
+          '本次服務包含多個設備與區域的清洗保養。',
+          '這次協助客戶整理多項居家清潔保養項目。',
+          '本案依照現場需求，分別針對不同設備與區域進行清潔紀錄。',
+          '本次服務項目較多，依現場設備狀況逐項完成清洗。'
+        ],
+        before: [
+          '各項設備清洗前皆可見不同程度的灰塵、沉積物、使用痕跡或藏污狀況。',
+          '不同區域的髒污狀況不完全相同，因此本次依設備特性分別處理。',
+          '從清洗前照片可以看出，各設備都有需要整理與保養的位置。',
+          '清潔前先確認各區域狀況，再依項目安排清洗順序。'
+        ],
+        process: [
+          '清洗過程依不同設備特性安排拆洗、刷洗、沖洗與復原。',
+          '本次逐一處理各設備重點髒污，並保留清洗前後照片紀錄。',
+          '針對不同類型設備，分別以合適方式完成清潔與整理。',
+          '服務過程依現場狀況調整清洗順序，讓整體流程更完整。'
+        ],
+        after: [
+          '完成後各項設備與區域的整潔度皆有提升，前後差異清楚可見。',
+          '清洗後整體環境與設備狀態較清爽，也方便客戶留存紀錄。',
+          '整理完成後，各項服務成果都可從照片中清楚比對。',
+          '從前後對比照片可以看出，本次多項清洗皆已完成整理。'
+        ],
+        ending: [
+          '建議後續依不同設備的使用頻率分別安排保養週期。',
+          '本次紀錄可作為日後安排冷氣、洗衣機、水塔或其他設備清洗的參考。',
+          '定期整理不同設備，有助於降低髒污長期累積。',
+          '後續可依每項設備使用情況，彈性安排下次保養時間。'
+        ],
+        friendly: {
+          opening: [
+            '這次服務項目比較多，幫客戶把幾個需要整理的設備一起處理。',
+            '本次依照現場狀況，分別完成多個設備/區域的清洗保養。',
+            '這次把不同區域的清潔重點一起整理，方便客戶一次留下完整紀錄。'
+          ],
+          before: [
+            '每個設備的髒污狀況不太一樣，所以會依現場狀況分別處理。',
+            '清洗前可以看到各區域都有不同程度的使用痕跡。',
+            '從照片能看出，每個項目前後差異都很值得記錄。'
+          ],
+          process: [
+            '服務時會依不同設備特性逐項清潔，該拆洗的拆洗、該刷洗的刷洗。',
+            '這次把各項重點區域分別處理，並留下清洗前後照片。',
+            '整個流程依現場順序逐步完成，讓客戶可以清楚看到成果。'
+          ],
+          after: [
+            '完成後各項設備都乾淨許多，前後對比也很清楚。',
+            '清洗後整體狀態更清爽，也方便客戶之後回顧保養紀錄。',
+            '整理完成後，每個項目的差異都能從照片中看出來。'
+          ],
+          ending: [
+            '之後可以依不同設備的使用頻率，分別安排保養時間。',
+            '這次紀錄也能作為下次保養週期的參考。',
+            '定期整理可以減少髒污累積，維持比較好的使用狀態。'
+          ]
+        }
+      }
+    };
+
+    function pickDescLine(list){
+      const arr = Array.isArray(list) ? list.filter(Boolean) : [];
+      if(!arr.length) return '';
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function isMeaningfulMetaValue(value){
+      const v = String(value || '').trim();
+      return !!v && !['未填寫', '不清楚', '請選擇樓層', '請選擇安裝位置', '請選擇清洗類別'].includes(v);
+    }
+
+    function getDescGroupName(group){
+      if(!group) return '';
+      const location = [group.floor, group.place].filter(isMeaningfulMetaValue).join(' ');
+      const device = [group.brand, group.type].filter(isMeaningfulMetaValue).join(' ');
+      const model = isMeaningfulMetaValue(group.model) ? `（${group.model}）` : '';
+      const note = isMeaningfulMetaValue(group.deviceNote || group.note) ? `－${group.deviceNote || group.note}` : '';
+      const name = [location, device].filter(Boolean).join(' ');
+      return (name + model + note).trim() || group.title || '';
+    }
+
+    function collectDescGroupSnapshot(){
+      return $$('#items .group-card')
+        .map(group=>{
+          try{ return getGroupMeta(group); }
+          catch{ return null; }
+        })
+        .filter(group=>group && (group.floor || group.place || group.type || group.brand || group.model || group.deviceNote || group.note || group.title));
+    }
+
+    function detectDescTypeFromGroups(groups){
+      const tagsText = $('#tags')?.value || '';
+      const text = [tagsText, ...groups.map(g=>[g.type, g.title, g.deviceNote, g.note].filter(Boolean).join(' '))].join(' ');
+      const found = new Set();
+      if(/冷氣|室內機|吊隱|分離式/.test(text)) found.add('aircon');
+      if(/洗衣機|洗衣槽|內槽|直立式/.test(text)) found.add('washer');
+      if(/水塔|蓄水塔|塔底/.test(text)) found.add('tank');
+      if(/水管|管線|自來水/.test(text)) found.add('pipe');
+      if(found.size >= 2) return 'mixed';
+      return Array.from(found)[0] || 'mixed';
+    }
+
+    function buildDescGroupSummary(groups){
+      if(!groups.length) return '';
+      const names = groups.map(getDescGroupName).filter(Boolean);
+      if(!names.length) return '';
+      if(names.length === 1) return `本次服務項目為 ${names[0]}。`;
+      const shown = names.slice(0, 4).join('、');
+      const more = names.length > 4 ? `等 ${names.length} 個設備/區域` : `${names.length} 個設備/區域`;
+      return `本次服務共整理 ${more}，包含 ${shown}。`;
+    }
+
+    function getDescToneBank(bank, tone){
+      if(tone === 'friendly' && bank.friendly) return bank.friendly;
+      return bank;
+    }
+
+    function uniqueDescParts(parts){
+      const seen = new Set();
+      return parts.map(part=>String(part || '').trim()).filter(part=>{
+        if(!part || seen.has(part)) return false;
+        seen.add(part);
+        return true;
+      });
+    }
+
+    function buildGeneratedDesc(){
+      const typeSelect = $('#desc-generate-type');
+      const tone = $('#desc-generate-tone')?.value || 'natural';
+      const useGroups = $('#desc-use-groups')?.checked !== false;
+      const groups = useGroups ? collectDescGroupSnapshot() : [];
+      const selectedType = typeSelect?.value || 'auto';
+      const type = selectedType === 'auto' ? detectDescTypeFromGroups(groups) : selectedType;
+      const bank = DESC_GENERATOR_BANK[type] || DESC_GENERATOR_BANK.mixed;
+      const toneBank = getDescToneBank(bank, tone);
+      const groupSummary = useGroups ? buildDescGroupSummary(groups) : '';
+
+      let parts;
+      if(tone === 'short'){
+        parts = [
+          groupSummary || pickDescLine(bank.opening),
+          pickDescLine(bank.process),
+          pickDescLine(bank.after)
+        ];
+      } else if(tone === 'detailed'){
+        parts = [
+          pickDescLine(bank.opening),
+          groupSummary,
+          pickDescLine(bank.before),
+          pickDescLine(bank.process),
+          pickDescLine(bank.after),
+          pickDescLine(bank.ending)
+        ];
+      } else {
+        parts = [
+          pickDescLine(toneBank.opening),
+          groupSummary,
+          pickDescLine(toneBank.before),
+          pickDescLine(toneBank.process),
+          pickDescLine(toneBank.after),
+          pickDescLine(toneBank.ending)
+        ];
+      }
+
+      const result = uniqueDescParts(parts).join('\n');
+      return result || `${DESC_SERVICE_LABELS[type] || '本次服務'}已完成清洗保養，清洗前後差異可由照片紀錄查看。`;
+    }
+
+    let lastGeneratedDescDraft = '';
+
+    function setDescGeneratedPreview(text){
+      lastGeneratedDescDraft = String(text || '').trim();
+      const wrap = $('#desc-generated-preview-wrap');
+      const preview = $('#desc-generated-preview');
+      if(preview) preview.value = lastGeneratedDescDraft;
+      if(wrap) wrap.classList.toggle('hidden', !lastGeneratedDescDraft);
+      return lastGeneratedDescDraft;
+    }
+
+    function getDescGeneratedPreview(){
+      const preview = $('#desc-generated-preview');
+      return (preview?.value || lastGeneratedDescDraft || '').trim();
+    }
+
+    function clearDescGeneratedPreview(){
+      lastGeneratedDescDraft = '';
+      const preview = $('#desc-generated-preview');
+      const wrap = $('#desc-generated-preview-wrap');
+      if(preview) preview.value = '';
+      if(wrap) wrap.classList.add('hidden');
+    }
+
+    function appendGeneratedDescToTextarea(textarea, generated){
+      const draft = String(generated || '').trim();
+      if(!draft) return false;
+      const current = textarea.value.trim();
+      textarea.value = current ? textarea.value.replace(/\s*$/, '') + '\n\n' + draft : draft;
+      return true;
+    }
+
+    function writeGeneratedDesc(mode='replace'){
+      const textarea = $('#desc');
+      if(!textarea) return;
+
+      if(mode === 'append'){
+        let draft = getDescGeneratedPreview();
+        if(!draft) draft = setDescGeneratedPreview(buildGeneratedDesc());
+        if(appendGeneratedDescToTextarea(textarea, draft)){
+          showCopyToast('已加在原文後面');
+          clearDescGeneratedPreview();
+          textarea.focus();
+        }
+        return;
+      }
+
+      const generated = setDescGeneratedPreview(buildGeneratedDesc());
+
+      if(mode === 'reroll'){
+        showCopyToast('已換一版預覽，原文不會被覆蓋');
+        $('#desc-generated-preview')?.focus();
+        return;
+      }
+
+      textarea.value = generated;
+      showCopyToast('已產生並覆蓋案件說明');
+      textarea.focus();
+    }
+
+    function initDescGenerator(){
+      $('#generate-desc-replace')?.addEventListener('click', ()=>writeGeneratedDesc('replace'));
+      $('#generate-desc-reroll')?.addEventListener('click', ()=>writeGeneratedDesc('reroll'));
+      $('#generate-desc-append')?.addEventListener('click', ()=>writeGeneratedDesc('append'));
+      $('#desc-generated-preview')?.addEventListener('input', ()=>{
+        lastGeneratedDescDraft = getDescGeneratedPreview();
+      });
+    }
+ function isLoggedIn(){ return !!getToken(); }
+
+    function refreshAdminUI(){
+      const out = $('#admin-logged-out');
+      const inn = $('#admin-logged-in');
+      if (isLoggedIn()){ out.classList.add('hidden'); inn.classList.remove('hidden'); }
+      else { inn.classList.add('hidden'); out.classList.remove('hidden'); }
+    }
+
+    async function adminLogin(){
+      const pw = $('#admin-pass').value.trim();
+      if(!pw){ showAlert('請輸入管理密碼'); return; }
+      const r = await fetch('/.netlify/functions/admin-login',{
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ password: pw })
+      });
+      const data = await r.json().catch(()=>({}));
+      if(!r.ok || !data.token){ showAlert(data.error || '登入失敗'); return; }
+      setToken(data.token);
+
+      // 記住密碼（儲存在本機裝置的瀏覽器）
+      const remember = document.getElementById('remember-admin-pass')?.checked;
+      if(remember){
+        localStorage.setItem(ADMIN_PASS_STORAGE_KEY, pw);
+        localStorage.setItem(ADMIN_REMEMBER_STORAGE_KEY, 'true');
+      } else {
+        localStorage.removeItem(ADMIN_PASS_STORAGE_KEY);
+        localStorage.setItem(ADMIN_REMEMBER_STORAGE_KEY, 'false');
+      }
+
+      $('#admin-pass').value = '';
+      refreshAdminUI();
+    }
+    function adminLogout(){ clearToken(); refreshAdminUI(); }
+
+
+    /* ====== 記住管理員密碼（儲存在使用裝置的瀏覽器） ====== */
+    const ADMIN_PASS_STORAGE_KEY = 'admin_saved_password';
+    const ADMIN_REMEMBER_STORAGE_KEY = 'admin_remember_password';
+    const adminPassInput = document.getElementById('admin-pass');
+    const rememberCheckbox = document.getElementById('remember-admin-pass');
+
+    (function initRememberPassword(){
+      if(!adminPassInput || !rememberCheckbox) return;
+      const remember = localStorage.getItem(ADMIN_REMEMBER_STORAGE_KEY) === 'true';
+      const savedPass = localStorage.getItem(ADMIN_PASS_STORAGE_KEY);
+      if(remember && savedPass){
+        adminPassInput.value = savedPass;
+        rememberCheckbox.checked = true;
+      } else {
+        rememberCheckbox.checked = false;
+      }
+    })();
+
+    rememberCheckbox?.addEventListener('change', ()=>{
+      if(!rememberCheckbox.checked){
+        localStorage.removeItem(ADMIN_PASS_STORAGE_KEY);
+        localStorage.setItem(ADMIN_REMEMBER_STORAGE_KEY, 'false');
+      } else {
+        localStorage.setItem(ADMIN_REMEMBER_STORAGE_KEY, 'true');
+      }
+    });
+
+    // 綁定登入面板
+    $('#admin-login-btn')?.addEventListener('click', adminLogin);
+    $('#admin-logout-btn')?.addEventListener('click', adminLogout);
+    refreshAdminUI();
+    initDescTemplateManager();
+    initDescGenerator();
+
+    /* ====== 設備/區域群組與照片列邏輯 ====== */
+    function toggleCustomSelect(sel, custom, trigger){
+      if(!sel || !custom) return;
+      if(sel.value === trigger){ custom.classList.remove('hidden'); custom.focus(); }
+      else { custom.classList.add('hidden'); custom.value = ''; }
+    }
+
+    function initGroupControls(group){
+      const floorSel = group.querySelector('.floor-select');
+      const floorCustom = group.querySelector('.floor-custom');
+      const placeSel = group.querySelector('.place-select');
+      const placeCustom = group.querySelector('.place-custom');
+      const typeSel = group.querySelector('.type-select');
+      const typeCustom = group.querySelector('.type-custom');
+      const brandSel = group.querySelector('.brand-select');
+      const brandCustom = group.querySelector('.brand-custom');
+      const modelSel = group.querySelector('.model-select');
+      const modelCustom = group.querySelector('.model-custom');
+      floorSel?.addEventListener('change', ()=>toggleCustomSelect(floorSel, floorCustom, 'custom-floor'));
+      placeSel?.addEventListener('change', ()=>toggleCustomSelect(placeSel, placeCustom, 'custom-place'));
+      typeSel?.addEventListener('change', ()=>{
+        toggleCustomSelect(typeSel, typeCustom, 'custom-type');
+        refreshCaptionSuggestionsForGroup(group);
+      });
+      typeCustom?.addEventListener('input', ()=>refreshCaptionSuggestionsForGroup(group));
+      brandSel?.addEventListener('change', ()=>toggleCustomSelect(brandSel, brandCustom, 'custom-brand'));
+      modelSel?.addEventListener('change', ()=>toggleCustomSelect(modelSel, modelCustom, 'custom-model'));
+    }
+
+    function getSelectOrCustom(root, selectClass, customClass, customValue){
+      const sel = root.querySelector(selectClass);
+      const custom = root.querySelector(customClass);
+      return ((sel?.value === customValue ? custom?.value : sel?.value) || '').trim();
+    }
+
+    function getGroupMeta(group){
+      const floor = getSelectOrCustom(group, '.floor-select', '.floor-custom', 'custom-floor');
+      const place = getSelectOrCustom(group, '.place-select', '.place-custom', 'custom-place');
+      const type = getSelectOrCustom(group, '.type-select', '.type-custom', 'custom-type');
+      const brand = getSelectOrCustom(group, '.brand-select', '.brand-custom', 'custom-brand');
+      const model = getSelectOrCustom(group, '.model-select', '.model-custom', 'custom-model');
+      const deviceNote = (group.querySelector('.device-note')?.value || '').trim();
+      const parts = []; if(floor) parts.push(floor); if(place) parts.push(place); if(type) parts.push(type);
+      return {
+        id: group.dataset.groupId || ('group-' + Date.now()),
+        floor,
+        place,
+        type,
+        brand,
+        model,
+        deviceNote,
+        // note 同步保留，避免既有流程或舊版頁面無法讀取設備備註
+        note: deviceNote,
+        title: parts.join('-') || brand || model || deviceNote || '未命名設備/區域'
+      };
+    }
+
+    function getRowCaption(row){
+      // 對比照片說明未填寫時維持空白，不自動套用任何固定文字。
+      return (row.querySelector('.caption-input')?.value || '').trim();
+    }
+
+    const CAPTION_PRESETS = {
+      aircon: {
+        label: '冷氣室內機',
+        overall: [
+          '冷氣室內機清洗前後狀況對照。',
+          '本次冷氣內部清潔成果紀錄。',
+          '室內機拆洗保養前後整潔狀況比較。',
+          '完成冷氣清潔後，內部整潔度明顯提升。'
+        ],
+        inside: [
+          '風鼓內部髒污清除前後對照。',
+          '冷氣內部重點藏污區域清潔成果紀錄。',
+          '出風區域髒污處理完成後的成果對比。',
+          '導風葉片與出風口完成清潔後的狀況紀錄。'
+        ],
+        parts: [
+          '濾網與面板清洗前後整潔狀況對照。',
+          '冷氣拆卸零件完成清潔後的成果紀錄。',
+          '濾網表面髒污清除前後比較。'
+        ],
+        dirt: [
+          '本次冷氣清洗排出的髒污紀錄。',
+          '冷氣內部累積髒污經清潔後排出。',
+          '清洗過程所排出的污水狀況紀錄。'
+        ]
+      },
+      washer: {
+        label: '直立式洗衣機',
+        overall: [
+          '直立式洗衣機拆洗前後狀況對照。',
+          '本次洗衣機拆洗保養前後差異紀錄。',
+          '洗衣機內部清洗完成後，髒污已明顯去除。',
+          '內桶與零件完成清潔後的整潔狀況對比。'
+        ],
+        inside: [
+          '洗衣槽內外桶清潔前後對照。',
+          '內外桶夾層髒污清除前後成果紀錄。',
+          '洗衣槽長期累積髒污經清潔後恢復整潔。'
+        ],
+        parts: [
+          '波輪與底盤區域清洗前後對照。',
+          '底盤藏污區域完成清潔後的成果紀錄。',
+          '洗衣機拆卸零件清洗前後狀況比較。'
+        ],
+        dirt: [
+          '本次洗衣機內部清出的髒污紀錄。',
+          '洗衣槽內部累積髒污清除成果紀錄。',
+          '拆洗過程中清出的沉積髒污狀況。'
+        ]
+      },
+      tank: {
+        label: '水塔',
+        overall: [
+          '水塔內部清洗前後狀況對照。',
+          '本次水塔清洗保養前後整潔狀況紀錄。',
+          '水塔清潔完成後的整體成果對比。',
+          '水塔內部完成清潔後，整體狀況明顯改善。'
+        ],
+        inside: [
+          '水塔底部沉積物清除前後對照。',
+          '塔底髒污與沉澱物完成清潔後的成果紀錄。',
+          '水塔內部沉積髒污清除前後差異對比。'
+        ],
+        parts: [
+          '水塔內壁清潔前後狀況對照。',
+          '內壁附著髒污清除後的整潔成果紀錄。',
+          '水塔內壁與底部完成刷洗後的狀況比較。'
+        ],
+        dirt: [
+          '水塔底部沉積物清洗前後成果紀錄。',
+          '本次水塔清出的沉積物狀況紀錄。',
+          '塔底累積髒污完成清除後的對比紀錄。'
+        ]
+      }
+    };
+    const CAPTION_FOCUS_LABELS = { overall:'整體清潔', inside:'內部重點', parts:'零件細節', dirt:'髒污紀錄' };
+
+    function getPresetKeyForGroup(group){
+      const type = getSelectOrCustom(group, '.type-select', '.type-custom', 'custom-type');
+      if (/冷氣/.test(type)) return 'aircon';
+      if (/洗衣機/.test(type)) return 'washer';
+      if (/水塔/.test(type)) return 'tank';
+      return '';
+    }
+
+    function refreshCaptionSuggestions(row){
+      const group = row.closest('.group-card');
+      const box = row.querySelector('.caption-suggestions');
+      const focusWrap = row.querySelector('.caption-focus-options');
+      if(!group || !box || !focusWrap) return;
+      const key = getPresetKeyForGroup(group);
+      const preset = CAPTION_PRESETS[key];
+      const focus = row.dataset.captionFocus || 'overall';
+      row.querySelectorAll('.caption-focus-btn').forEach(btn=>btn.classList.toggle('is-active', btn.dataset.focus === focus));
+      box.innerHTML = '';
+      if(!preset){
+        focusWrap.classList.add('hidden');
+        const empty = document.createElement('span');
+        empty.className = 'caption-empty-note';
+        empty.textContent = '選擇冷氣、直立式洗衣機或水塔後，將提供相符的快速說明。';
+        box.appendChild(empty);
+        return;
+      }
+      focusWrap.classList.remove('hidden');
+      (preset[focus] || preset.overall).forEach(text=>{
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'caption-suggestion-btn';
+        btn.textContent = text;
+        btn.addEventListener('click', ()=>{
+          const input = row.querySelector('.caption-input');
+          if(input){ input.value = text; input.focus(); }
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function refreshCaptionSuggestionsForGroup(group){
+      group?.querySelectorAll('.row').forEach(row=>refreshCaptionSuggestions(row));
+    }
+
+    function setGroupValues(group, meta={}){
+      function setSelect(selClass, customClass, customValue, value){
+        const sel=group.querySelector(selClass); const custom=group.querySelector(customClass);
+        if(!sel) return;
+        const v=(value||'').trim();
+        if(!v){ sel.value=''; custom?.classList.add('hidden'); if(custom) custom.value=''; return; }
+        const opt=Array.from(sel.options).find(o=>o.value===v || o.textContent===v);
+        if(opt){ sel.value=opt.value || opt.textContent; custom?.classList.add('hidden'); if(custom) custom.value=''; }
+        else { sel.value=customValue; if(custom){ custom.classList.remove('hidden'); custom.value=v; } }
+      }
+      setSelect('.floor-select','.floor-custom','custom-floor', meta.floor);
+      setSelect('.place-select','.place-custom','custom-place', meta.place);
+      setSelect('.type-select','.type-custom','custom-type', meta.type);
+      setSelect('.brand-select','.brand-custom','custom-brand', meta.brand);
+      setSelect('.model-select','.model-custom','custom-model', meta.model);
+      const deviceNote=group.querySelector('.device-note');
+      if(deviceNote) deviceNote.value=meta.deviceNote || meta.note || '';
+      refreshCaptionSuggestionsForGroup(group);
+    }
+
+    function refreshCoverState(){
+      const rows=$$('#items .row');
+      if(rows.length && !rows.some(r=>r.querySelector('.cover-radio')?.checked)){
+        const firstRadio=rows[0].querySelector('.cover-radio');
+        if(firstRadio) firstRadio.checked=true;
+      }
+      rows.forEach(r=>{
+        const radio=r.querySelector('.cover-radio');
+        const hint=r.querySelector('.cover-hint');
+        if(hint) hint.classList.toggle('hidden', !radio?.checked);
+      });
+    }
+
+    function initSortableForGroup(group){
+      if (!window.Sortable) return;
+      const box = group.querySelector('.group-items');
+      if (!box || box._sortableReady) return;
+      new Sortable(box,{ animation:150, handle:'.handle',
+        onStart:e=>e.item.classList.add('opacity-70'),
+        onEnd:e=>{ e.item.classList.remove('opacity-70'); refreshCoverState(); }
+      });
+      box._sortableReady = true;
+    }
+
+    function addGroup(meta={}){
+      const groupsBox = $('#items');
+      const group=document.createElement('div');
+      group.className='group-card';
+      group.dataset.groupId = meta.id || ('group-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+      group.innerHTML=`
+        <div class="group-head">
+          <div>
+            <div class="group-title">設備/區域群組</div>
+            <div class="group-sub">同一台冷氣、同一台洗衣機、同一座水塔或同一區域的照片放在同一組。</div>
+          </div>
+          <button type="button" class="btn btn-ghost tap remove-group">刪除此群組</button>
+        </div>
+        <div class="grid md:grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs mb-1 text-slate-600">樓層</label>
+            <select class="input floor-select">
+              <option value="" disabled selected>請選擇樓層</option>
+              <option>1F</option><option>2F</option><option>3F</option><option>4F</option><option>5F</option>
+              <option value="custom-floor">5F以上（手動輸入）</option>
+            </select>
+            <input class="input mt-1 floor-custom hidden" placeholder="請輸入樓層（例如：6F、7F…）"/>
+          </div>
+          <div>
+            <label class="block text-xs mb-1 text-slate-600">安裝位置</label>
+            <select class="input place-select">
+              <option value="" disabled selected>請選擇安裝位置</option>
+              <option>客廳</option><option>房間</option><option>廚房</option><option>陽台</option><option>頂樓</option>
+              <option value="custom-place">其他（手動輸入）</option>
+            </select>
+            <input class="input mt-1 place-custom hidden" placeholder="請輸入安裝位置"/>
+          </div>
+          <div>
+            <label class="block text-xs mb-1 text-slate-600">清洗類別</label>
+            <select class="input type-select">
+              <option value="" disabled selected>請選擇清洗類別</option>
+              <option>分離式冷氣室內機</option><option>吊隱式冷氣室內機</option>
+              <option>直立式洗衣機</option><option>水塔</option><option>自來水管線</option>
+              <option value="custom-type">其他（手動輸入）</option>
+            </select>
+            <input class="input mt-1 type-custom hidden" placeholder="請輸入清洗類別"/>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-2 mt-2">
+          <div>
+            <label class="block text-xs mb-1 text-slate-600">品牌（選填）</label>
+            <select class="input brand-select">
+              <option value="" selected>未填寫</option>
+              <option>國際牌 Panasonic</option><option>日立 HITACHI</option><option>大金 DAIKIN</option>
+              <option>三菱 Mitsubishi</option><option>富士通 FUJITSU</option><option>萬士益（MAXE）</option><option>東元 TECO</option><option>三洋 SANLUX</option><option>聲寶 SAMPO</option>
+              <option>禾聯 HERAN</option><option>歌林 Kolin</option><option>大同 TATUNG</option><option>LG</option><option>Samsung</option><option>Whirlpool 惠而浦</option>
+              <option>不清楚</option><option value="custom-brand">其他品牌（手動輸入）</option>
+            </select>
+            <input class="input mt-1 brand-custom hidden" placeholder="請輸入品牌" />
+          </div>
+          <div>
+            <label class="block text-xs mb-1 text-slate-600">機型／型號（選填）</label>
+            <select class="input model-select">
+              <option value="" selected>未填寫</option>
+              <option>變形金剛</option><option>一體式水盤</option><option>加長</option>
+              <option>不清楚</option><option value="custom-model">其他機型／型號（手動輸入）</option>
+            </select>
+            <input class="input mt-1 model-custom hidden" placeholder="請輸入機型／型號" />
+          </div>
+        </div>
+        <div class="mt-2">
+          <label class="block text-xs mb-1 text-slate-600">設備備註（選填）</label>
+          <input class="input device-note" placeholder="例：陽台右側第二台、機身標籤模糊、與主臥同組室外機" />
+        </div>
+        <div class="group-items mt-3"></div>
+        <div class="group-tools">
+          <button type="button" class="btn btn-ghost tap add-photo">＋ 新增此群組照片</button>
+          <label class="btn btn-ghost tap cursor-pointer">
+            此群組選取多張
+            <input type="file" multiple accept="image/*" class="hidden group-multi-pick"/>
+          </label>
+        </div>`;
+      groupsBox.appendChild(group);
+      initGroupControls(group);
+      setGroupValues(group, meta);
+      initSortableForGroup(group);
+      group.querySelector('.add-photo').addEventListener('click',()=>addItemRow(null, group));
+      group.querySelector('.group-multi-pick').addEventListener('change',e=>{
+        Array.from(e.target.files||[]).forEach(f=>addItemRow(f, group));
+        e.target.value='';
+      });
+      group.querySelector('.remove-group').addEventListener('click',async()=>{
+        if($$('#items .group-card').length <= 1){ showAlert('至少需要保留一個設備/區域群組'); return; }
+        if(!await NUUI.confirm('將移除這個設備／區域群組及其表單中的照片。', {title:'刪除群組',label:'確定刪除',danger:true})) return;
+        group.remove(); refreshCoverState();
+      });
+      if (!group.querySelector('.row')) addItemRow(null, group);
+      return group;
+    }
+
+    function addItemRow(file, group){
+      group = group || $$('#items .group-card').at(-1) || addGroup();
+      const itemsBox = group.querySelector('.group-items');
+      const row=document.createElement('div');
+      row.className='row';
+      row.innerHTML=`
+        <div class="handle" title="拖曳調整順序">⋮⋮</div>
+        <div class="mobile-photo-title hidden">照片項目</div>
+        <div class="thumb">預覽</div>
+        <div class="flex-1">
+          <div class="grid gap-2">
+            <div class="photo-cover-line flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 select-none">
+                <input type="radio" name="coverItem" class="cover-radio accent-sky-600" />
+                設為封面圖
+              </label>
+              <span class="cover-hint hidden rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-700">目前封面</span>
+            </div>
+            <label class="file-picker-ui" aria-label="選擇圖片">
+              <span class="file-picker-btn">選擇檔案</span>
+              <span class="file-picker-name">尚未選擇檔案</span>
+              <input type="file" accept="image/*" class="photo-file-input" aria-label="選擇圖片" />
+            </label>
+            <div class="upload-note">照片會歸類於上方設備群組；每張圖片為清洗前後拼接對比照，可套用下方成果說明。</div>
+            <div class="upload-status" aria-live="polite"></div>
+            <div>
+              <label class="block text-xs mb-1 text-slate-600">對比照片說明（選填）</label>
+              <div class="caption-assist mb-2">
+                <div class="caption-assist-title">照片重點</div>
+                <div class="caption-focus-options hidden flex flex-wrap gap-2 mb-2">
+                  <button type="button" class="caption-focus-btn is-active" data-focus="overall">整體清潔</button>
+                  <button type="button" class="caption-focus-btn" data-focus="inside">內部重點</button>
+                  <button type="button" class="caption-focus-btn" data-focus="parts">零件細節</button>
+                  <button type="button" class="caption-focus-btn" data-focus="dirt">髒污紀錄</button>
+                </div>
+                <div class="caption-assist-title">快速套用說明</div>
+                <div class="caption-suggestions flex flex-wrap gap-2"></div>
+              </div>
+              <textarea class="input caption-input" rows="3" placeholder="點選快速說明，或自行輸入；留空則不顯示文字"></textarea>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost tap remove">刪除</button>`;
+      itemsBox.appendChild(row);
+
+      const fileInput=row.querySelector('input[type=file]');
+      const fileNameEl=row.querySelector('.file-picker-name');
+      const thumb=row.querySelector('.thumb');
+      const coverRadio=row.querySelector('.cover-radio');
+      const statusEl=row.querySelector('.upload-status');
+      row.dataset.captionFocus = 'overall';
+      row.querySelectorAll('.caption-focus-btn').forEach(btn=>btn.addEventListener('click', ()=>{
+        row.dataset.captionFocus = btn.dataset.focus || 'overall';
+        refreshCaptionSuggestions(row);
+      }));
+      refreshCaptionSuggestions(row);
+      function setRowStatus(message, state=''){
+        if(!statusEl) return;
+        statusEl.textContent=message||'';
+        statusEl.classList.remove('ok','warn','error');
+        if(state) statusEl.classList.add(state);
+      }
+      row._setUploadStatus = setRowStatus;
+      coverRadio.addEventListener('change', refreshCoverState);
+      if(!$('#items .cover-radio:checked')) coverRadio.checked=true;
+      refreshCoverState();
+      function setThumbImage(src, alt){
+        thumb.classList.add('has-image');
+        thumb.innerHTML='<img decoding="async" loading="lazy" alt="'+alt+'" src="'+src+'"/>';
+      }
+      function setPreviewFromFile(f){
+        const fr=new FileReader();
+        fr.onload=()=>{ setThumbImage(fr.result, '預覽'); };
+        fr.readAsDataURL(f);
+      }
+      function setPreviewFromUrl(url){
+        setThumbImage(galleryUrl(url), '目前圖片');
+      }
+      row._setExistingItem = (item)=>{
+        row._existingUrl = item?.url || '';
+        row.querySelector('.caption-input').value = item?.caption || '';
+        if (fileNameEl) fileNameEl.textContent = row._existingUrl ? '已保留原有圖片，可重新選擇替換' : '尚未選擇檔案';
+        if (row._existingUrl) setPreviewFromUrl(row._existingUrl);
+      };
+      row._refreshCoverState = refreshCoverState;
+      row.querySelector('.remove').addEventListener('click',async()=>{
+        if((row._existingUrl || row._file || fileInput.files[0]) && !await NUUI.confirm('確定從目前案件移除這張照片？', {title:'移除照片',label:'移除照片',danger:true})) return;
+        row.remove();
+        if(!group.querySelector('.row')) addItemRow(null, group);
+        refreshCoverState();
+      });
+      fileInput.addEventListener('change',()=>{
+        const f=fileInput.files[0];
+        if(!f){ if(fileNameEl) fileNameEl.textContent='尚未選擇檔案'; return; }
+        if(f.size>SOURCE_MAX_MB*1024*1024){
+          showAlert('原始圖片超過 '+SOURCE_MAX_MB+'MB，請先縮小後再選取');
+          fileInput.value='';
+          if(fileNameEl) fileNameEl.textContent='尚未選擇檔案';
+          return;
+        }
+        if(fileNameEl) fileNameEl.textContent=f.name || '已選擇圖片';
+        row._file = f; row._optimizedFile = null; row._existingUrl = ''; setPreviewFromFile(f);
+        setRowStatus(`已選取 ${fileSizeMB(f)}MB，送出時會自動壓縮`, 'warn');
+      });
+      if (file) {
+        try { const dt=new DataTransfer(); dt.items.add(file); fileInput.files=dt.files; fileInput.dispatchEvent(new Event('change')); }
+        catch { row._file=file; if(fileNameEl) fileNameEl.textContent=file.name || '已選擇圖片'; setPreviewFromFile(file); setRowStatus(`已選取 ${fileSizeMB(file)}MB，送出時會自動壓縮`, 'warn'); }
+      }
+      return row;
+    }
+
+    function collectGroupsFromEditor(){
+      const groups=[];
+      for (const group of $$('#items .group-card')){
+        const meta=getGroupMeta(group);
+        const rows=Array.from(group.querySelectorAll('.row'));
+        groups.push({ ...meta, items: [], _rows: rows });
+      }
+      return groups;
+    }
+
+    $('#addGroup')?.addEventListener('click',()=> addGroup());
+    async function optimizeImageFile(file){
+      if(!file || !file.type?.startsWith('image/')) return file;
+      if(file.type === 'image/gif' || file.type === 'image/svg+xml') return file;
+
+      let bitmap;
+      try{
+        bitmap = await createImageBitmap(file, { imageOrientation:'from-image' });
+      }catch{
+        return file;
+      }
+
+      const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height));
+      const width = Math.max(1, Math.round(bitmap.width * scale));
+      const height = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas=document.createElement('canvas');
+      canvas.width=width; canvas.height=height;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(bitmap, 0, 0, width, height);
+      if(bitmap.close) bitmap.close();
+
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', IMAGE_QUALITY));
+      if(!blob) return file;
+
+      const optimized = new File(
+        [blob],
+        (file.name || 'image').replace(/\.[^.]+$/, '') + '-optimized.jpg',
+        { type:'image/jpeg', lastModified:Date.now() }
+      );
+
+      // 若原圖已很小且壓縮後反而更大，就保留原檔，避免畫質無謂下降。
+      if(file.size <= 1024*1024 && optimized.size >= file.size) return file;
+      return optimized;
+    }
+
+    async function uploadToCloudinary(file,folder,onAttempt){
+      let lastError;
+      for(let attempt=0; attempt<=UPLOAD_RETRY_LIMIT; attempt++){
+        try{
+          onAttempt?.(attempt+1);
+          const fd=new FormData();
+          fd.append('file',file);
+          fd.append('upload_preset',UPLOAD_PRESET);
+          fd.append('folder',folder);
+          const res=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,{method:'POST',body:fd});
+          const j=await res.json().catch(()=>({}));
+          if(!res.ok||!j.secure_url) throw new Error(j.error?.message||'Cloudinary upload failed');
+          return j.secure_url;
+        }catch(e){
+          lastError=e;
+          if(attempt < UPLOAD_RETRY_LIMIT) await wait(700 * (attempt + 1));
+        }
+      }
+      throw lastError || new Error('Cloudinary upload failed');
+    }
+
+    // 送出建立分享
+    $('#upload').addEventListener('click', async ()=>{
+      // ✅ 需要先登入（新增）
+      const token = getToken();
+      if (!token){ showAlert('請先登入管理員再建立分享'); return; }
+
+      const title=$('#title').value.trim();
+      const date=$('#date').value;
+      const desc=$('#desc') ? $('#desc').value.trim() : '';
+      const hidden=$('#hidden') ? $('#hidden').checked : false;
+      const tags=parseTags($('#tags').value).join('、');
+      let slug=$('#slug').value.trim();
+      const groupDrafts = collectGroupsFromEditor();
+      const rows=$$('#items .row');
+      if(!rows.length) return showAlert('請至少新增一張');
+      const checkedCoverIndex = rows.findIndex(row => row.querySelector('.cover-radio')?.checked);
+      const coverIndex = checkedCoverIndex >= 0 ? checkedCoverIndex : 0;
+      if(editingSlug) slug = editingSlug;
+
+      try{
+        setBar(0); setProgress(editingSlug ? '準備更新…' : '準備上傳…');
+
+        if(!slug){
+          setProgress('正在產生分享編號…');
+          slug = await generateDateSequenceSlug(date, token);
+        }
+
+        const folder=`collages/${slug}`;
+        const items=[]; const groups=[]; let done=0;
+
+        for (const groupDraft of groupDrafts){
+          const { _rows, ...groupMeta } = groupDraft;
+          const groupItems = [];
+          for (const row of _rows){
+            const f = row.querySelector('input[type=file]')?.files?.[0] || row._file;
+            const oldUrl = row._existingUrl || '';
+            const caption = getRowCaption(row);
+            if(!f && !oldUrl){ showAlert('有一列未選圖片'); return; }
+            let url = oldUrl;
+            if(f){
+            if(f.size>SOURCE_MAX_MB*1024*1024){ showAlert('有原始圖片超過 '+SOURCE_MAX_MB+'MB'); return; }
+            row._setUploadStatus?.('壓縮圖片中…');
+            setProgress(`壓縮中… ${done+1} / ${rows.length}`);
+            const uploadFile = row._optimizedFile || await optimizeImageFile(f);
+            row._optimizedFile = uploadFile;
+            if(uploadFile.size>MAX_MB*1024*1024){ showAlert('壓縮後仍超過 '+MAX_MB+'MB，請先縮小圖片再上傳'); return; }
+            const savedMB = Math.max(0, f.size - uploadFile.size) / 1024 / 1024;
+            const sizeNote = uploadFile === f ? `${fileSizeMB(uploadFile)}MB` : `${fileSizeMB(f)}MB → ${fileSizeMB(uploadFile)}MB，省下 ${savedMB.toFixed(2)}MB`;
+            row._setUploadStatus?.(`準備上傳：${sizeNote}`);
+            setProgress(`上傳中… ${done+1} / ${rows.length}`);
+              url = await uploadToCloudinary(uploadFile, folder, attempt=>{
+                const retryText = attempt > 1 ? `，第 ${attempt} 次嘗試` : '';
+                row._setUploadStatus?.(`上傳中${retryText}：${sizeNote}`);
+              });
+              row._setUploadStatus?.(`上傳完成：${sizeNote}`, 'ok');
+            } else {
+              setProgress(`保留原圖… ${done+1} / ${rows.length}`);
+              row._setUploadStatus?.('保留原本圖片', 'ok');
+            }
+            const item = { url, caption, groupId: groupMeta.id, groupTitle: groupMeta.title, floor: groupMeta.floor, place: groupMeta.place, type: groupMeta.type, brand: groupMeta.brand, model: groupMeta.model, deviceNote: groupMeta.deviceNote };
+            groupItems.push(item);
+            items.push(item);
+            done++; setBar(done/rows.length*100);
+          }
+          groups.push({ ...groupMeta, items: groupItems });
+        }
+
+        setProgress(editingSlug ? '更新資料…' : '儲存資料…');
+        const endpoint = editingSlug ? '/.netlify/functions/update-post' : '/.netlify/functions/create-post';
+        const resp = await fetch(endpoint,{
+          method:'POST',
+          headers:{
+            'Content-Type':'application/json',
+            // 🔐 帶上管理員 JWT（新增）
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ title, date, desc, tags, slug, items, groups, coverIndex, visible: !hidden, created_at: editingRecord?.created_at })
+        });
+        const txt = await resp.text();
+        let data; try{ data = JSON.parse(txt); }catch{ data = { error: txt }; }
+        if(!resp.ok || !data.ok) throw new Error(data.error || (editingSlug ? '更新失敗' : '建立失敗'));
+
+        const basePath = location.pathname.replace(/index\.html$/,'').replace(/\/$/,'');
+        const shareUrl = location.origin + basePath + '/' + encodeURIComponent(data.slug) + '?showDates=1';
+        $('#share-url').value = shareUrl;
+        $('#share-link').classList.remove('hidden');
+        $('#copy-link').onclick = () => copyTextWithFallback(shareUrl, '請複製下方分享連結。');
+        sessionStorage.setItem('justCreated','1');
+
+        location.hash = '#/v/' + encodeURIComponent(data.slug);
+        setProgress(editingSlug ? '更新完成！' : '完成！');
+      }catch(e){
+        setProgress(''); setBar(0);
+        showAlert((editingSlug ? '更新失敗：' : '建立失敗：') + (e.message || e));
+      }
+          });
+
+
+    function getTodayDateValue(){
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function resetEditorForCreate(){
+      editingSlug = null;
+      editingRecord = null;
+      $('#editor-title').textContent = '建立分享';
+      $('#upload').textContent = '上傳全部並產生連結';
+      $('#cancel-edit')?.classList.add('hidden');
+      $('#slug').disabled = false;
+      $('#title').value = '';
+      $('#date').value = getTodayDateValue();
+      if ($('#desc')) $('#desc').value = '';
+      setTags([]);
+      $('#slug').value = '';
+      if ($('#hidden')) $('#hidden').checked = false;
+      $('#items').innerHTML = '';
+      addGroup();
+      setBar(0); setProgress('');
+    }
+
+    async function loadPostForEdit(slug){
+      if (!isLoggedIn()) {
+        showAlert('請先登入管理員再編輯案件');
+        location.hash = '#/new';
+        return;
+      }
+      try{
+        setProgress('讀取案件資料…');
+        const r=await fetch('/.netlify/functions/get-post?slug='+encodeURIComponent(slug), { cache: 'no-store' });
+        const t=await r.text(); let d; try{ d=JSON.parse(t); }catch{ throw new Error(t); }
+        if(d.error) throw new Error(d.error);
+
+        editingSlug = d.slug || slug;
+        editingRecord = d;
+        $('#viewer').classList.add('hidden');
+        $('#editor').classList.remove('hidden');
+        $('#editor-title').textContent = '編輯案件';
+        $('#upload').textContent = '儲存修改';
+        $('#cancel-edit')?.classList.remove('hidden');
+        $('#title').value = d.title || '';
+        $('#date').value = d.date || '';
+        if ($('#desc')) $('#desc').value = d.desc || '';
+        setTags(Array.isArray(d.tags) ? d.tags : parseTags(d.tags));
+        $('#slug').value = editingSlug;
+        $('#slug').disabled = true;
+        if ($('#hidden')) $('#hidden').checked = d.visible === false;
+        $('#items').innerHTML = '';
+        const coverIndex = Number.isInteger(Number(d.coverIndex)) ? Number(d.coverIndex) : 0;
+        let flatIndex = 0;
+        if (Array.isArray(d.groups) && d.groups.length){
+          d.groups.forEach(groupData=>{
+            const group = addGroup(groupData || {});
+            const groupItemsBox = group.querySelector('.group-items');
+            if (groupItemsBox) groupItemsBox.innerHTML = '';
+            const groupItems = Array.isArray(groupData.items) ? groupData.items : [];
+            groupItems.forEach(item=>{
+              const row = addItemRow(null, group);
+              row._setExistingItem(item || {});
+              const radio = row.querySelector('.cover-radio');
+              if (radio && flatIndex === coverIndex) radio.checked = true;
+              flatIndex++;
+            });
+            if (!group.querySelector('.row')) addItemRow(null, group);
+          });
+        } else {
+          const group = addGroup({ note:'舊案例匯入群組' });
+          const groupItemsBox = group.querySelector('.group-items');
+          if (groupItemsBox) groupItemsBox.innerHTML = '';
+          (Array.isArray(d.items) ? d.items : []).forEach((item, index)=>{
+            const groupMeta = { floor:item.floor || '', place:item.place || '', type:item.type || '', brand:item.brand || '', model:item.model || '', deviceNote:item.deviceNote || item.groupTitle || '' };
+            if(index === 0 && (groupMeta.floor || groupMeta.place || groupMeta.type || groupMeta.deviceNote)) setGroupValues(group, groupMeta);
+            const row = addItemRow(null, group);
+            row._setExistingItem(item || {});
+            const radio = row.querySelector('.cover-radio');
+            if (radio && index === coverIndex) radio.checked = true;
+          });
+        }
+        if (!$('#items .row')) addGroup();
+        const checked = $('#items .cover-radio:checked') || $('#items .cover-radio');
+        if (checked) checked.checked = true;
+        refreshCoverState();
+        setBar(0); setProgress('');
+      }catch(e){
+        setProgress('');
+        showAlert('讀取編輯資料失敗：' + (e.message || e));
+        location.hash = '#/new';
+      }
+    }
+
+    /* ===== Viewer + Lightbox ===== */
+    let lbIndex = 0, lbItems = [];
+    function openLightbox(idx){ if(!lbItems.length) return; lbIndex = (idx+lbItems.length)%lbItems.length; const it = lbItems[lbIndex]; $('#lb-img').src = it.full; $('#lb-cap').textContent = it.caption || ''; $('#lb-count').textContent=(lbIndex+1)+' / '+lbItems.length; NUUI.openLayer($('#lightbox')); }
+    function closeLightbox(){ NUUI.closeLayer($('#lightbox')); $('#lb-img').removeAttribute('src'); }
+    function next(){ openLightbox(lbIndex+1); } function prev(){ openLightbox(lbIndex-1); }
+
+    function buildLineCopyText(data, slug, shareUrl){
+      const titleText = ((data && data.title) || slug || '清洗照片紀錄').toString().trim();
+      let dateText = '';
+      if (data && data.date) {
+        const dt = new Date(data.date);
+        if (!Number.isNaN(dt.getTime())) {
+          const yyyy = dt.getFullYear();
+          const mm = String(dt.getMonth() + 1).padStart(2, '0');
+          const dd = String(dt.getDate()).padStart(2, '0');
+          dateText = `${yyyy}/${mm}/${dd}`;
+        }
+      }
+      const tagsArr = parseTags((data && data.tags) || '');
+      const introLines = [
+        titleText,
+        dateText ? '服務日期：' + dateText : '',
+        tagsArr.length ? '服務項目：' + tagsArr.join('、') : ''
+      ].filter(Boolean);
+      return [
+        introLines.join('\n'),
+        ['照片連結：', shareUrl].join('\n'),
+        ['更多服務資訊與價格可參考官方網站：', 'https://naturaluncle.com'].join('\n'),
+        '照片內含施工前後紀錄，方便您日後保養參考。'
+      ].filter(Boolean).join('\n\n');
+    }
+
+    async function copyTextWithFallback(text, promptTitle){
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          await navigator.clipboard.writeText(text);
+          showCopyToast('已複製！');
+        } else {
+          await NUUI.manualCopy(promptTitle || '請手動複製下方內容。', text);
+        }
+      }catch(_){
+        await NUUI.manualCopy(promptTitle || '請手動複製下方內容。', text);
+      }
+    }
+
+    async function loadPost(slug){
+      try{
+        const r=await fetch('/.netlify/functions/get-post?slug='+encodeURIComponent(slug), { cache: 'no-store' });
+        const t=await r.text(); let d; try{ d=JSON.parse(t); }catch{ throw new Error(t); }
+        if(d.error) throw new Error(d.error);
+
+        $('#editor').classList.add('hidden');
+        $('#viewer').classList.remove('hidden');
+        $('#v-title').textContent=d.title||'未命名案件';
+        $('#v-date').textContent=d.date? new Date(d.date).toLocaleDateString() : '';
+        const pageTitle=(d.title||'未命名案件')+'｜自然大叔 清洗照片';
+        document.title=pageTitle;
+
+        const tagsBox=$('#v-tags'); tagsBox.innerHTML='';
+        parseTags(d.tags || '').forEach(t=>{
+          const s=document.createElement('span'); s.className='chip'; s.textContent='#'+t; tagsBox.appendChild(s);
+        });
+
+        const descWrap = $('#v-desc-wrap');
+        const descEl = $('#v-desc');
+        const descText = (d.desc || '').toString().trim();
+        if (descText) {
+          descEl.textContent = descText;
+          descWrap.classList.remove('hidden');
+        } else {
+          descEl.textContent = '';
+          descWrap.classList.add('hidden');
+        }
+
+        const g=$('#gallery'); g.innerHTML=''; lbItems=[];
+        function makePhotoCard(it){
+          const full = lightboxUrl(it.url||'');
+          const thumb = galleryUrl(it.url||'');
+          const caption = (it.caption || '').trim();
+          const idx = lbItems.length;
+          lbItems.push({ full, caption });
+
+          const card=document.createElement('div');
+          card.className='card overflow-hidden';
+
+          const btn=document.createElement('button');
+          btn.type='button';
+          btn.className='w-full group';
+          btn.dataset.idx=String(idx);
+
+          const img=document.createElement('img');
+          img.decoding='async';
+          img.src=thumb;
+          img.className='w-full h-auto object-contain';
+          img.loading='lazy';
+          img.alt='照片 '+(idx+1);
+          btn.appendChild(img);
+
+          const cap=document.createElement('div');
+          cap.className='p-3 text-base text-slate-700';
+          cap.textContent=caption;
+
+          card.appendChild(btn);
+          card.appendChild(cap);
+          return card;
+        }
+
+        const hasGroups = Array.isArray(d.groups) && d.groups.some(group => Array.isArray(group.items) && group.items.length);
+        if (hasGroups) {
+          d.groups.forEach(group=>{
+            const groupItems = Array.isArray(group.items) ? group.items.filter(it => it && it.url) : [];
+            if (!groupItems.length) return;
+
+            const section=document.createElement('section');
+            section.className='viewer-group-section';
+
+            const head=document.createElement('div');
+            head.className='viewer-group-head';
+            const title=document.createElement('h3');
+            title.textContent = group.title || [group.floor, group.place, group.type].filter(Boolean).join('-') || '設備/區域照片';
+            head.appendChild(title);
+
+            const details = [];
+            if (group.brand) details.push('品牌：' + group.brand);
+            if (group.model) details.push('機型／型號：' + group.model);
+            const noteText = (group.deviceNote || group.note || '').toString().trim();
+            if (noteText) details.push('設備備註：' + noteText);
+            if (details.length) {
+              const note=document.createElement('p');
+              note.textContent = details.join('｜');
+              head.appendChild(note);
+            }
+            section.appendChild(head);
+
+            const inner=document.createElement('div');
+            inner.className='viewer-group-grid';
+            groupItems.forEach(it=> inner.appendChild(makePhotoCard(it)));
+            section.appendChild(inner);
+            g.appendChild(section);
+          });
+        } else {
+          (Array.isArray(d.items) ? d.items : []).forEach(it=>{
+            if (it && it.url) g.appendChild(makePhotoCard(it));
+          });
+        }
+
+        $$('#gallery button').forEach(btn=>{
+          btn.addEventListener('click', ()=> openLightbox(parseInt(btn.dataset.idx,10) || 0), {passive:true});
+        });
+
+        $('#downloadZip').href='/.netlify/functions/zip-images?slug='+encodeURIComponent(slug);
+
+        const just = sessionStorage.getItem('justCreated') === '1';
+        const basePath = location.pathname.replace(/index\.html$/,'').replace(/\/$/,'');
+        const shareUrl = location.origin + basePath + '/' + encodeURIComponent(slug) + '?showDates=1';
+        if (just) {
+          $('#share-url').value = shareUrl;
+          $('#share-link').classList.remove('hidden');
+          $('#copy-link').onclick = () => copyTextWithFallback(shareUrl, '請複製下方分享連結。');
+          const copyLineAfterCreate = $('#copy-line-after-create');
+          if (copyLineAfterCreate) {
+            copyLineAfterCreate.onclick = () => copyTextWithFallback(buildLineCopyText(d, slug, shareUrl), '複製 LINE 文案：');
+          }
+          sessionStorage.removeItem('justCreated');
+        } else {
+          $('#share-link').classList.add('hidden');
+          const copyLineAfterCreate = $('#copy-line-after-create');
+          if (copyLineAfterCreate) copyLineAfterCreate.onclick = null;
+        }
+      }catch(e){
+        showAlert('讀取失敗：' + (e.message || e));
+      }
+    }
+
+    (function initLightbox(){
+      const lb = $('#lightbox');
+      lb.querySelector('.close').addEventListener('click', closeLightbox);
+      lb.querySelector('.navNext').addEventListener('click', next);
+      lb.querySelector('.navPrev').addEventListener('click', prev);
+      lb.addEventListener('click', (e)=>{ if(e.target===lb) closeLightbox(); });
+      lb.addEventListener('cancel',e=>{e.preventDefault();closeLightbox();});
+      lb.addEventListener('close',()=>NUUI.unlock(lb));
+      document.addEventListener('keydown', (e)=>{
+        if(!lb.open) return;
+        if(e.key==='Escape'){ e.preventDefault(); closeLightbox(); }
+        if(e.key==='ArrowRight') next();
+        if(e.key==='ArrowLeft') prev();
+      });
+    })();
+
+    function route(){
+      const h=location.hash||'#/new';
+      if (h.startsWith('#/v/')) loadPost(decodeURIComponent(h.replace('#/v/','')));
+      else if (h.startsWith('#/edit/')) loadPostForEdit(decodeURIComponent(h.replace('#/edit/','')));
+      else { $('#viewer').classList.add('hidden'); $('#editor').classList.remove('hidden'); resetEditorForCreate(); }
+    }
+    window.addEventListener('hashchange', route, { passive: true }); route();
+  });
+</script>
+
+<!-- 保持你原本的日期顯示切換（預設隱藏，分享頁顯示） -->
+<script>
+(function(){ try{ var p=new URLSearchParams(location.search); if(p.get('showDates')==='1'){ document.body.classList.add('show-dates'); } }catch(e){} })();
+</script>
+<script>
+(function(){
+  try{ var p=new URLSearchParams(location.search); if(p.get('showDates')==='1'){ document.body.classList.add('show-dates'); } }catch(e){}
+  function isTextNode(n){ return n && n.nodeType===Node.TEXT_NODE; }
+  var dateRe=/\b(20\d{2}|19\d{2})([-\/.])(0?[1-9]|1[0-2])\2(0?[1-9]|[12]\d|3[01])\b/;
+  function shouldSkip(el){ if(!el || (el.closest && el.closest('.nu-dialog,[data-nu-control]'))) return true; var name=(el.nodeName||'').toLowerCase(); return ['script','style','noscript','code','pre'].includes(name); }
+  function wrapTextNode(node){
+    if(shouldSkip(node.parentNode)) return false;
+    var text=node.nodeValue, m=dateRe.exec(text); if(!m) return false;
+    var y=m[1], sep=m[2], mm=m[3], dd=m[4]; var start=m.index, end=start+m[0].length;
+    var before=text.slice(0,start), match=text.slice(start,end), after=text.slice(end);
+    var span=document.createElement('time'); span.className='work-date';
+    var to2=function(n){ n=parseInt(n,10); return (n<10?'0':'')+n; };
+    span.setAttribute('datetime', y+'-'+to2(mm)+'-'+to2(dd)); span.textContent=match;
+    var frag=document.createDocumentFragment(); if(before) frag.appendChild(document.createTextNode(before)); frag.appendChild(span); if(after) frag.appendChild(document.createTextNode(after));
+    node.parentNode.replaceChild(frag,node); return true;
+  }
+  function markKnownDateElems(){ try{ document.querySelectorAll(['.date','.post-date','.work .date','[data-date]','[itemprop="datePublished"]','time[datetime]'].join(',')).forEach(function(el){ if(!el.classList.contains('work-date')) el.classList.add('work-date'); }); }catch(e){} }
+  function scanAndWrap(root){
+    var walker=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function(node){ var p=node.parentNode; if(!p||shouldSkip(p)) return NodeFilter.FILTER_REJECT; if((p.closest&&p.closest('.work-date'))||(p.nodeName||'').toLowerCase()==='time') return NodeFilter.FILTER_REJECT; return dateRe.test(node.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT; }});
+    var nodes=[], n; while((n=walker.nextNode())) nodes.push(n); nodes.forEach(wrapTextNode);
+  }
+  function init(){ if(document.body && !document.body.classList.contains('show-dates')){ markKnownDateElems(); scanAndWrap(document.body); } }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', init); } else { init(); }
+  try{ var mo=new MutationObserver(function(muts){ if(!document.body||document.body.classList.contains('show-dates')) return; muts.forEach(function(m){ m.addedNodes&&m.addedNodes.forEach(function(node){ if(node.nodeType===1){ markKnownDateElems(); scanAndWrap(node); } else if(node.nodeType===3){ wrapTextNode(node); } }); }); }); mo.observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  function checkHashForShare(){ try{ var h=location.hash||''; if(/^#\/v\/\d+/.test(h)){ document.body.classList.add('show-dates'); return true; } }catch(e){} return false; }
+  checkHashForShare(); window.addEventListener('hashchange', checkHashForShare, false);
+})();
+</script>
+<script defer src="/assets/pwa.js"></script>
+</body>
+</html>

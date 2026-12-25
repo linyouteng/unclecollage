@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant">
+<head>
+<!-- GA4：照片案例追蹤（使用固定虛擬頁面路徑，避免把案件代碼、案件標題或說明送進分析資料） -->
+<script>
+(function () {
+  'use strict';
+  var GA_ID = 'G-Y1M01156XR';
+  var isGalleryPage = location.pathname === '/gallery.html' || location.pathname === '/';
+  var safePageLocation = isGalleryPage
+    ? 'https://photos.naturaluncle.com/gallery.html'
+    : 'https://photos.naturaluncle.com/case.html';
+  var safePageTitle = isGalleryPage
+    ? '自然大叔｜清洗案例見證'
+    : '自然大叔｜清洗照片紀錄';
+  var safeReferrer = '';
+  try {
+    if (document.referrer) safeReferrer = new URL(document.referrer).origin + '/';
+  } catch (_) {}
+
+  function isAdminSession() {
+    if (!isGalleryPage) return false;
+    try { return !!localStorage.getItem('adminToken'); } catch (_) { return false; }
+  }
+
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  var initialized = false;
+
+  window.nuGa4Init = function () {
+    if (initialized || isAdminSession()) return false;
+    window.gtag('js', new Date());
+    var config = {
+      send_page_view: false,
+      page_location: safePageLocation,
+      page_title: safePageTitle,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false
+    };
+    if (safeReferrer) config.page_referrer = safeReferrer;
+    window.gtag('config', GA_ID, config);
+
+    var script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(script);
+    initialized = true;
+    return true;
+  };
+
+  window.nuTrack = function (eventName, params) {
+    if (!initialized || isAdminSession() || !eventName) return;
+    var payload = Object.assign({}, params || {});
+    // Every event uses a sanitized virtual page and generic title; never attach case slug/title/text.
+    payload.page_location = safePageLocation;
+    payload.page_title = safePageTitle;
+    if (safeReferrer) payload.page_referrer = safeReferrer;
+    payload.transport_type = 'beacon';
+    window.gtag('event', eventName, payload);
+  };
+
+  window.nuTrackPageView = function () {
+    window.nuTrack('page_view', {});
+  };
+
+  window.nuGa4Init();
+})();
+</script>
+
+<meta content="#0f172a" name="theme-color"/>
+<meta charset="utf-8"/>
+<title>自然大叔｜清洗前後照片紀錄</title>
+<meta name="description" content="自然大叔清洗前後照片紀錄，可查看案例照片與下載 ZIP。"/>
+<meta name="robots" content="noindex,nofollow,noarchive"/>
+<meta property="og:title" content="自然大叔｜清洗前後照片紀錄"/>
+<meta property="og:description" content="查看本次清洗前後照片紀錄，方便留存與日後保養參考。"/>
+<meta property="og:type" content="website"/>
+<meta property="og:image" content="/assets/brand/logo-social-1200x630.jpg"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="自然大叔｜清洗前後照片紀錄"/>
+<meta name="twitter:description" content="查看本次清洗前後照片紀錄，方便留存與日後保養參考。"/>
+<meta name="twitter:image" content="/assets/brand/logo-social-1200x630.jpg"/>
+
+<link href="/icons/favicon-32.png" rel="icon" type="image/png" sizes="32x32"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<!-- 新增 favicon -->
+<link rel="apple-touch-icon" sizes="180x180" href="https://res.cloudinary.com/dijzndzw2/image/upload/c_scale,w_180/v1757176751/logo-3_hddq08.png"/>
+<link rel="shortcut icon" href="https://res.cloudinary.com/dijzndzw2/image/upload/v1757176751/logo-3_hddq08.png"/>
+<style>
+    :root { --max-w: 1120px; --fg:#0d0d0d; --muted:#666; --bg:#fff; --brand:#111827; --radius: 14px; }
+    *{ box-sizing:border-box }
+    html, body { margin:0; padding:0; font-family: 'Noto Sans TC', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; color: var(--fg); background: var(--bg); background: linear-gradient(to bottom,#f9fafb,#e5e7eb); }
+    a { color: inherit; text-decoration: none }
+    img { max-width: 100%; display:block; height:auto }
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 20px; }
+    header { position: sticky; top:0; z-index:10; backdrop-filter: saturate(180%) blur(10px); background: rgba(255,255,255,.85); border-bottom:1px solid #eee; }
+    .nav { display:flex; align-items:center; justify-content:space-between; height:64px; }
+    .logo { display:flex; align-items:center; gap:10px; font-weight:800 }
+    .logo img { height:40px; width:auto; max-height:40px; max-width:none; object-fit:contain; border-radius:6px }
+
+    .brand-title{ font-weight:800; letter-spacing:.02em; }
+    .brand-links{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .brand-links a{ padding:8px 12px; border-radius:999px; border:1px solid #ddd; background:#fff; color:#374151; font-weight:700; font-size:13px; }
+    .brand-links a:hover{ background:#f3f4f6; }
+    .brand-links .primary-link{ background:var(--brand); border-color:var(--brand); color:#fff; }
+    .site-cta{
+      margin:34px 0 0;
+      padding:22px;
+      border:1px solid rgba(148,163,184,.35);
+      border-radius:20px;
+      background:linear-gradient(135deg,#ffffff,#f3f4f6);
+      box-shadow:0 16px 40px rgba(15,23,42,.08);
+    }
+    .site-cta h2{ margin:0 0 8px; font-size:22px; }
+    .site-cta p{ margin:0; color:var(--muted); line-height:1.7; }
+    .site-cta-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+    .site-cta-actions a{ display:inline-flex; align-items:center; justify-content:center; padding:10px 14px; border-radius:999px; border:1px solid #ddd; background:#fff; font-weight:800; }
+    .site-cta-actions .primary{ background:var(--brand); border-color:var(--brand); color:#fff; }
+
+    main { padding:28px 0 60px }
+    .title { font-size: clamp(22px, 4vw, 36px); margin: 8px 0 8px; font-weight:800 }
+    .muted { color:var(--muted); font-size:14px }
+    .tags { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px }
+    .tag { font-size:12px; padding:4px 8px; border-radius:999px; background:#f3f4f6; border:1px solid #eee }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px }
+    .btn { padding:10px 14px; border-radius:10px; background:var(--brand); color:#fff; font-weight:700; border:0 }
+    .ghost { padding:10px 14px; border-radius:10px; border:1px solid #ddd; background:#fff; cursor:pointer; font:inherit }
+    .desc { margin-top:14px; line-height:1.7; color:#333 }
+        /* 讓「案件說明」支援換行（\n 會顯示成真正換行） */
+    #desc { white-space: pre-line; }
+    .desc-label{ font-weight:700; margin-bottom:6px; color:#111827; font-size:15px; }
+    .grid { display:grid; grid-template-columns: repeat(12, 1fr); gap:20px; margin-top:24px }
+    .card { grid-column: span 12; border:1px solid rgba(148,163,184,.35); border-radius: var(--radius); overflow:hidden; background:#fff; box-shadow:0 16px 40px rgba(15,23,42,.12); }
+    .cap { padding:10px 12px; font-size:14px; color:#444; border-top:1px solid #f0f0f0 }
+    .photo-group{ grid-column: span 12; margin-top:28px; }
+    .photo-group-head{ margin:0 0 12px; padding:14px 16px; border-radius:16px; background:#fff; border:1px solid rgba(148,163,184,.35); box-shadow:0 10px 28px rgba(15,23,42,.06); }
+    .photo-group-head h2{ margin:0; font-size:18px; }
+    .photo-group-head p{ margin:6px 0 0; color:#666; line-height:1.6; font-size:14px; }
+    .meta { display:flex; align-items:center; gap:8px; color:#777; font-size:14px }
+    @media (max-width: 640px){
+      header{
+        padding:6px 0;
+      }
+      .nav{
+        height:auto;
+        min-height:52px;
+      }
+      .container{
+        padding:0 14px;
+      }
+      main{
+        padding:20px 0 40px;
+      }
+      .title{
+        font-size:20px;
+      }
+      .meta{
+        font-size:13px;
+        flex-wrap:wrap;
+      }
+      .actions{
+        flex-direction:column;
+        align-items:stretch;
+      }
+      .actions .btn,
+      .actions .ghost{
+        width:100%;
+        text-align:center;
+        justify-content:center;
+      }
+      .grid{
+        gap:14px;
+        margin-top:18px;
+      }
+      .card{
+        border-radius:12px;
+      }
+      .cap{
+        font-size:13px;
+      }
+    }
+    @media (min-width: 900px){ .card{ grid-column: span 6 } }
+  </style>
+<link href="assets/styles.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+/* Auto-injected: toggle date visibility via URL param */
+.work-date{display:none;}
+.show-dates .work-date{display:inline;}
+</style><style>
+/* Auto-injected v2: robust toggle for date visibility */
+.work-date{display:none !important;}
+.show-dates .work-date{display:inline !important;}
+/* Also hide generic <time> with datetime if not explicitly opted-in */
+time[datetime].work-date{display:none !important;}
+.show-dates time[datetime].work-date{display:inline !important;}
+</style>
+<!-- PWA：可加入主畫面 / 安裝成類 APP -->
+<link rel="manifest" href="/manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png"/>
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"/>
+<meta name="application-name" content="自然大叔"/>
+<meta name="apple-mobile-web-app-title" content="自然大叔"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="msapplication-TileColor" content="#0f172a"/>
+
+
+<style id="customer-share-styles">
+  .customer-share{margin:32px 0 0;padding:24px;border:1px solid #d1fae5;border-radius:20px;background:linear-gradient(135deg,#f0fdf4 0%,#ffffff 72%);box-shadow:0 14px 34px rgba(15,23,42,.07)}
+  #customer-share[hidden],#instagram-help[hidden]{display:none!important}
+  .customer-share h2{margin:0 0 8px;font-size:clamp(20px,3vw,25px);font-weight:800;color:#14532d}
+  .customer-share-intro{margin:0 0 18px;line-height:1.75;color:#4b5563}
+  .share-message-label{display:block;margin:0 0 8px;font-size:14px;font-weight:800;color:#374151}
+  #share-message{display:block;width:100%;min-height:126px;padding:13px 14px;border:1px solid #d1d5db;border-radius:12px;background:#fff;color:#111827;font:inherit;line-height:1.7;resize:vertical}
+  .share-url-row{display:flex;gap:8px;align-items:center;margin-top:10px}
+  #share-url{min-width:0;flex:1;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#4b5563;font:inherit;font-size:13px}
+  .share-platforms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+  .share-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:11px 13px;border:1px solid transparent;border-radius:12px;font:inherit;font-size:14px;font-weight:800;line-height:1.35;text-align:center;text-decoration:none;cursor:pointer;transition:filter .15s ease,transform .15s ease}
+  .share-btn:hover{filter:brightness(.96);transform:translateY(-1px)}
+  .share-btn:focus-visible,#share-message:focus-visible,#share-url:focus-visible{outline:3px solid #86efac;outline-offset:2px}
+  .share-btn-line{background:#06c755;color:#fff}
+  .share-btn-facebook{background:#1877f2;color:#fff}
+  .share-btn-threads{background:#111827;color:#fff}
+  .share-btn-instagram{background:#fff;color:#9d174d;border-color:#f3b4d5}
+  .share-btn-secondary{background:#fff;color:#1f2937;border-color:#d1d5db}
+  .share-note{margin:13px 0 0;color:#6b7280;font-size:12px;line-height:1.65}
+  .share-status{min-height:22px;margin:10px 0 0;color:#166534;font-size:13px;font-weight:700;line-height:1.6}
+  .instagram-help{margin-top:14px;padding:16px;border:1px solid #fbcfe8;border-radius:14px;background:#fff7fb}
+  .instagram-help h3{margin:0 0 6px;font-size:16px;font-weight:800;color:#831843}
+  .instagram-help p{margin:0;color:#4b5563;font-size:14px;line-height:1.7}
+  .instagram-help-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  @media(max-width:760px){.share-platforms{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-share{padding:18px;border-radius:16px}}
+  @media(max-width:420px){.share-url-row{align-items:stretch;flex-direction:column}.share-url-row .share-btn{width:100%}.share-platforms{gap:8px}.share-btn{padding:10px 8px;font-size:13px}}
+</style>
+
+<link rel="stylesheet" href="/assets/nu-ui.css?v=1"/>
+<script src="/assets/nu-ui.js?v=1"></script>
+</head>
+<body class="nu-post-page">
+<header>
+<meta content="#0f172a" name="theme-color"/>
+<div class="container nav">
+<a class="logo" href="https://naturaluncle.com" target="_blank" rel="noopener">
+<img alt="自然大叔 Natural Uncle" src="/assets/brand/logo-wordmark-h64.webp" srcset="/assets/brand/logo-wordmark-h64.webp 1x, /assets/brand/logo-wordmark-h128.webp 2x" width="201" height="64" decoding="async" fetchpriority="high"/>
+<span class="brand-title">自然大叔｜照片紀錄</span>
+</a>
+<nav class="brand-links" aria-label="官方網站導覽">
+<a href="gallery.html">案例清單</a>
+<a href="https://naturaluncle.com" target="_blank" rel="noopener">官方網站</a>
+<a href="https://price.naturaluncle.com/" target="_blank" rel="noopener">價格方案</a>
+<a class="primary-link" href="https://line.me/R/ti/p/%40uncle888" target="_blank" rel="noopener">LINE 預約</a>
+</nav>
+</div>
+</header>
+<main class="container" id="main">
+<h1 class="title" id="title">載入中…</h1>
+<div class="meta"><span id="date"></span></div>
+<div class="tags" id="tags"></div>
+<div class="desc" id="desc-wrap">
+  <div class="desc-label">案件說明</div>
+  <div id="desc"></div>
+</div>
+<div class="actions">
+<a class="ghost" href="#" id="zip">下載 ZIP</a>
+</div>
+<section class="grid" id="images"></section>
+<section class="customer-share" id="customer-share" aria-labelledby="customer-share-title" hidden>
+  <h2 id="customer-share-title">🌿 分享這次的清洗紀錄</h2>
+  <p class="customer-share-intro">如果你願意，也歡迎把這次的清洗成果分享給親朋好友，讓大家看看實際的清洗照片與紀錄。😊</p>
+  <label class="share-message-label" for="share-message">分享文字（可以自行修改）</label>
+  <textarea id="share-message" spellcheck="true">分享一下這次家裡的清洗紀錄！😊
+裡面有清洗的照片和相關說明，有興趣的朋友可以看看喔！</textarea>
+  <div class="share-url-row">
+    <input id="share-url" type="text" readonly aria-label="本次清洗紀錄分享網址" value="" />
+    <button class="share-btn share-btn-secondary" id="copy-share-url" type="button">複製案件連結</button>
+  </div>
+  <div class="share-platforms" aria-label="選擇分享平台">
+    <button class="share-btn share-btn-line" id="share-line" type="button">LINE 分享</button>
+    <button class="share-btn share-btn-facebook" id="share-facebook" type="button">Facebook 分享</button>
+    <button class="share-btn share-btn-threads" id="share-threads" type="button">Threads 發文</button>
+    <button class="share-btn share-btn-instagram" id="share-instagram" type="button" aria-expanded="false" aria-controls="instagram-help">Instagram 分享方式</button>
+  </div>
+  <p class="share-note">分享前可以修改文字；按下平台按鈕後，仍需要由你自行確認並送出，不會自動發布。</p>
+  <div class="share-status" id="share-status" role="status" aria-live="polite"></div>
+  <div class="instagram-help" id="instagram-help" hidden>
+    <h3>Instagram 限時動態分享方式</h3>
+    <p>Instagram 不支援由一般網站直接把文字和網址預填到限時動態。請先複製分享文字，再複製案件連結；到 Instagram 建立限時動態後，使用「連結」貼紙加入案件網址。</p>
+    <div class="instagram-help-actions">
+      <button class="share-btn share-btn-secondary" id="copy-share-text" type="button">複製分享文字</button>
+      <button class="share-btn share-btn-secondary" id="copy-instagram-url" type="button">複製案件連結</button>
+      <a class="share-btn share-btn-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">開啟 Instagram</a>
+    </div>
+  </div>
+</section>
+<section class="site-cta" aria-label="自然大叔服務預約">
+  <h2>需要冷氣、洗衣機、水塔或自來水管清洗？</h2>
+  <p>自然大叔提供到府專業清洗、透明價格、完工保固與照片紀錄。可先 LINE 傳照片快速估價，也可以直接線上預約。</p>
+  <div class="site-cta-actions">
+    <a class="primary" href="https://line.me/R/ti/p/%40uncle888" target="_blank" rel="noopener">LINE 預約／詢價</a>
+    <a href="https://naturaluncle.com" target="_blank" rel="noopener">查看官方網站</a>
+    <a href="https://booking.naturaluncle.com" target="_blank" rel="noopener">立即線上預約</a>
+  </div>
+</section>
+</main>
+<script>
+function setText(id, text){ var el = qsel(id); if (el) el.textContent = text; }
+function setHTML(id, html){ var el = qsel(id); if (el) el.innerHTML = html; }
+function clearHTML(id){ var el = qsel(id); if (el) el.innerHTML = ''; }
+
+// Utilities
+function qsel(id){ return document.getElementById(id); }
+function getSlug(){ return (new URL(location.href)).searchParams.get('slug') || ''; }
+
+// Lightbox
+let LB_IMAGES = []; let LB_INDEX = 0;
+function initLightbox(images){
+  LB_IMAGES = Array.isArray(images) ? images.slice() : [];
+  const overlay = qsel('lightbox-overlay');
+  const img = qsel('lb-img');
+  const cap = qsel('lb-cap');
+  const count = qsel('lb-count');
+  const closeBtn = qsel('lb-close');
+  const prevBtn = qsel('lb-prev');
+  const nextBtn = qsel('lb-next');
+
+  function update(){
+    const it = LB_IMAGES[LB_INDEX] || {};
+    img.src = it.url || '';
+    img.alt = it.alt || '';
+    cap.textContent = it.caption || '';
+    count.textContent = (LB_INDEX+1) + ' / ' + LB_IMAGES.length;
+    try { if (window.nuTrack) window.nuTrack('case_photo_view', { photo_index: LB_INDEX + 1 }); } catch (_) {}
+  }
+  window.openLightbox = function(i){
+    if (!LB_IMAGES.length) return;
+    LB_INDEX = Math.max(0, Math.min(i|0, LB_IMAGES.length-1));
+    update();
+    NUUI.openLayer(overlay);
+  };
+  function close(){ NUUI.closeLayer(overlay); }
+  function prev(){ if (LB_IMAGES.length){ LB_INDEX = (LB_INDEX - 1 + LB_IMAGES.length) % LB_IMAGES.length; update(); } }
+  function next(){ if (LB_IMAGES.length){ LB_INDEX = (LB_INDEX + 1) % LB_IMAGES.length; update(); } }
+
+  if (closeBtn) closeBtn.onclick = close;
+  if (prevBtn) prevBtn.onclick = prev;
+  if (nextBtn) nextBtn.onclick = next;
+  overlay.addEventListener('click', function(e){
+    const dialog = qsel('lb-dialog');
+    if (e.target === overlay) close();
+  });
+  overlay.addEventListener('cancel',e=>{e.preventDefault();close();});
+  overlay.addEventListener('close',()=>NUUI.unlock(overlay));
+  document.addEventListener('keydown', function(e){
+    if (overlay.open){
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      if (e.key === 'ArrowLeft') prev();
+      if (e.key === 'ArrowRight') next();
+    }
+  });
+}
+
+// Render
+function render(slug, data){
+  // meta
+  document.title = (data.title ? data.title + '｜' : '') + '自然大叔 清洗照片';
+  if (qsel('title')) setText('title', data.title || slug);
+  const d = new Date(data.date || data.created_at || Date.now());
+  if (qsel('date')) setText('date', d.toLocaleDateString('zh-TW'));
+
+  // description
+  const descWrap = document.getElementById('desc-wrap');
+  const descEl = document.getElementById('desc');
+  if (descEl && descWrap){
+    const text = (data.desc || '').toString().trim();
+    if (text){
+      descEl.textContent = text;
+      descWrap.style.display = '';
+    } else {
+      descWrap.style.display = 'none';
+    }
+  }
+
+  // tags
+  const tagsWrap = qsel('tags'); if (tagsWrap) tagsWrap.innerHTML = '';
+  const tagsArr = Array.isArray(data.tags) ? data.tags
+                : (data.tags ? String(data.tags).split(/[,，、\s]+/).map(s=>s.trim()).filter(Boolean) : []);
+  for (const t of tagsArr){
+    const el = document.createElement('span'); el.className = 'tag'; el.textContent = t;
+    tagsWrap && tagsWrap.appendChild(el);
+  }
+
+  // images
+  const images = Array.isArray(data.items) ? data.items : (data.items ? [data.items] : []);
+  const normalized = images.map(x => ({
+    url: x.url || x.src || '',
+    alt: x.alt || x.caption || '',
+    caption: x.caption || ''
+  })).filter(x => x.url);
+
+  initLightbox(normalized);
+
+
+  function showAlert(message){ return NUUI.alert(message); }
+  function showPrompt(message,value){ return NUUI.manualCopy(message,value); }
+
+  const grid = qsel('images'); if (grid) grid.innerHTML = '';
+  const hasGroups = Array.isArray(data.groups) && data.groups.some(function(g){ return Array.isArray(g.items) && g.items.length; });
+  function renderPhotoCard(parent, it){
+    const globalIndex = normalized.findIndex(function(x){ return x.url === it.url; });
+    const card = document.createElement('article'); card.className = 'card';
+    const link = document.createElement('a'); link.href = it.url; link.addEventListener('click', function(e){ e.preventDefault(); openLightbox(globalIndex >= 0 ? globalIndex : 0); });
+    const img = document.createElement('img'); img.loading = 'lazy'; img.alt = it.alt || ''; img.src = it.url;
+    link.appendChild(img); card.appendChild(link);
+    const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = it.caption || '';
+    card.appendChild(cap);
+    parent.appendChild(card);
+  }
+
+  if (grid && hasGroups){
+    data.groups.forEach(function(group){
+      const groupItems = Array.isArray(group.items) ? group.items.map(function(x){ return { url:x.url || x.src || '', alt:x.alt || x.caption || '', caption:x.caption || '' }; }).filter(function(x){ return x.url; }) : [];
+      if(!groupItems.length) return;
+      const wrap = document.createElement('section'); wrap.className = 'photo-group';
+      const head = document.createElement('div'); head.className = 'photo-group-head';
+      const h2 = document.createElement('h2'); h2.textContent = group.title || [group.floor, group.place, group.type].filter(Boolean).join('-') || '設備/區域照片';
+      head.appendChild(h2);
+      const metaText = [group.floor, group.place, group.type].filter(Boolean).join('｜');
+      const equipmentText = [group.brand ? '品牌：' + group.brand : '', group.model ? '機型／型號：' + group.model : ''].filter(Boolean).join('｜');
+      const noteText = group.deviceNote || group.note ? '設備備註：' + String(group.deviceNote || group.note) : '';
+      const detailLines = [metaText, equipmentText, noteText].filter(Boolean);
+      if(detailLines.length){ const p=document.createElement('p'); p.textContent = detailLines.join('\n'); p.style.whiteSpace = 'pre-line'; head.appendChild(p); }
+      const inner = document.createElement('div'); inner.className = 'grid';
+      groupItems.forEach(function(it){ renderPhotoCard(inner, it); });
+      wrap.appendChild(head); wrap.appendChild(inner); grid.appendChild(wrap);
+    });
+  } else if (grid){
+    for (let i = 0; i < normalized.length; i++) renderPhotoCard(grid, normalized[i]);
+  }
+
+  // zip link
+  try{
+    var z = qsel('zip');
+    if (z) {
+      z.href = `/.netlify/functions/zip-images?slug=${encodeURIComponent(slug)}`;
+      z.setAttribute('download','');
+      z.onclick = null;
+      z.addEventListener('click', function(){
+        try { if (window.nuTrack) window.nuTrack('case_zip_download', {}); } catch (_) {}
+      });
+      z.removeAttribute('target'); z.removeAttribute('rel');
+    }
+  }catch(_){}
+
+  // Customer-controlled social sharing: shown only after the full photo record.
+  (function setupCustomerSharing(){
+    const section = qsel('customer-share');
+    const messageField = qsel('share-message');
+    const urlField = qsel('share-url');
+    const status = qsel('share-status');
+    const instagramHelp = qsel('instagram-help');
+    const instagramButton = qsel('share-instagram');
+    if (!section || !messageField || !urlField) return;
+
+    const params = new URL(location.href).searchParams;
+    const showDates = params.get('showDates') === '1';
+    const shareUrl = location.origin + '/' + encodeURIComponent(slug || '') + (showDates ? '?showDates=1' : '');
+    urlField.value = shareUrl;
+    messageField.value = '分享一下這次家裡的清洗紀錄！😊\n裡面有清洗的照片和相關說明，有興趣的朋友可以看看喔！\n\n📸 清洗紀錄：' + shareUrl;
+    section.hidden = false;
+
+    function setStatus(message){ if (status) status.textContent = message || ''; }
+    function getMessage(){
+      const text = (messageField.value || '').trim();
+      if (!text) return '📸 清洗紀錄：' + shareUrl;
+      return text.includes(shareUrl) ? text : text + '\n\n📸 清洗紀錄：' + shareUrl;
+    }
+    async function copyText(text){
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        temp.style.top = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        const ok = document.execCommand('copy');
+        temp.remove();
+        return !!ok;
+      } catch (_) { return false; }
+    }
+    function openShareWindow(url){
+      const opened = window.open(url, '_blank');
+      if (opened) {
+        try { opened.opener = null; } catch (_) {}
+        return true;
+      }
+      setStatus('瀏覽器可能封鎖了新視窗，請允許此網站開啟分享視窗，或使用下方複製功能。');
+      return false;
+    }
+
+    const lineButton = qsel('share-line');
+    if (lineButton) lineButton.addEventListener('click', function(){
+      try { if (window.nuTrack) window.nuTrack('customer_share_click', { platform: 'line' }); } catch (_) {}
+      const url = 'https://line.me/R/share?text=' + encodeURIComponent(getMessage());
+      setStatus('正在開啟 LINE 分享畫面；請選擇好友或群組，確認內容後再送出。');
+      openShareWindow(url);
+    });
+
+    const facebookButton = qsel('share-facebook');
+    if (facebookButton) facebookButton.addEventListener('click', function(){
+      try { if (window.nuTrack) window.nuTrack('customer_share_click', { platform: 'facebook' }); } catch (_) {}
+      // Open synchronously from the click gesture so popup blockers are less likely to interfere.
+      const popupOpened = openShareWindow('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl));
+      copyText(getMessage()).then(function(ok){
+        const prefix = popupOpened ? '已開啟 Facebook 分享畫面。' : '瀏覽器可能封鎖了 Facebook 分享視窗。';
+        setStatus(ok
+          ? prefix + '分享文字已複製；如想附上文字，可在 Facebook 分享畫面自行貼上。Facebook 不允許網站預先填入貼文文字。'
+          : prefix + 'Facebook 不允許網站預先填入貼文文字，你可以自行複製上方文字後貼上。');
+      });
+    });
+
+    const threadsButton = qsel('share-threads');
+    if (threadsButton) threadsButton.addEventListener('click', function(){
+      try { if (window.nuTrack) window.nuTrack('customer_share_click', { platform: 'threads' }); } catch (_) {}
+      const url = 'https://www.threads.net/intent/post?text=' + encodeURIComponent(getMessage());
+      setStatus('正在開啟 Threads 發文畫面；請檢查文字與連結，再自行發布。');
+      openShareWindow(url);
+    });
+
+    if (instagramButton && instagramHelp){
+      instagramButton.addEventListener('click', function(){
+        const willShow = instagramHelp.hidden;
+        if (willShow) {
+          try { if (window.nuTrack) window.nuTrack('customer_share_click', { platform: 'instagram' }); } catch (_) {}
+        }
+        instagramHelp.hidden = !willShow;
+        instagramButton.setAttribute('aria-expanded', willShow ? 'true' : 'false');
+        setStatus(willShow ? 'Instagram 需要先複製文字和連結，再到限時動態使用「連結」貼紙。' : '已收合 Instagram 分享說明。');
+        if (willShow) instagramHelp.scrollIntoView({behavior:'smooth', block:'nearest'});
+      });
+    }
+
+    const copyUrlButton = qsel('copy-share-url');
+    if (copyUrlButton) copyUrlButton.addEventListener('click', function(){
+      try { if (window.nuTrack) window.nuTrack('customer_share_copy', { content_type: 'share_url' }); } catch (_) {}
+      copyText(shareUrl).then(function(ok){ setStatus(ok ? '已複製本次清洗紀錄連結。' : '請手動複製案件連結。'); if(!ok)NUUI.manualCopy('請選取下方案件連結。',shareUrl); });
+    });
+    const copyInstagramUrlButton = qsel('copy-instagram-url');
+    if (copyInstagramUrlButton) copyInstagramUrlButton.addEventListener('click', function(){
+      try { if (window.nuTrack) window.nuTrack('customer_share_copy', { content_type: 'instagram_url' }); } catch (_) {}
+      copyText(shareUrl).then(function(ok){ setStatus(ok ? '已複製案件連結；請在 Instagram 限時動態加入「連結」貼紙並貼上。' : '請手動複製案件連結。'); if(!ok)NUUI.manualCopy('請選取下方案件連結。',shareUrl); });
+    });
+    const copyTextButton = qsel('copy-share-text');
+    if (copyTextButton) copyTextButton.addEventListener('click', function(){
+      try { if (window.nuTrack) window.nuTrack('customer_share_copy', { content_type: 'share_text' }); } catch (_) {}
+      copyText(getMessage()).then(function(ok){ setStatus(ok ? '已複製分享文字（含案件連結）。' : '請手動複製分享文字。'); if(!ok)NUUI.manualCopy('請選取下方分享內容。',getMessage()); });
+    });
+  })();
+}
+
+// Public CTA tracking: fixed event labels only; no link URL or case identifier is sent.
+document.addEventListener('click', function(event){
+  const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+  if (!link) return;
+  if (link.id === 'zip') return; // handled above with case_zip_download
+  let url;
+  try { url = new URL(link.href, location.href); } catch (_) { return; }
+  let type = '';
+  if (url.hostname === 'line.me') type = 'line';
+  else if (url.hostname === 'booking.naturaluncle.com') type = 'booking';
+  else if (url.hostname === 'price.naturaluncle.com') type = 'pricing';
+  else if (url.hostname === 'naturaluncle.com' || url.hostname === 'www.naturaluncle.com') type = 'official_site';
+  if (!type) return;
+  let placement = 'other';
+  if (link.closest('.brand-links')) placement = 'navigation';
+  else if (link.closest('.site-cta-actions')) placement = 'service_cta';
+  try {
+    if (window.nuTrack) {
+      window.nuTrack('cta_click', { cta_type: type, placement: placement });
+      if (type === 'booking') window.nuTrack('booking_click', { placement: placement });
+      else if (type === 'line') window.nuTrack('line_click', { placement: placement });
+      else if (type === 'pricing') window.nuTrack('pricing_click', { placement: placement });
+      else if (type === 'official_site') window.nuTrack('official_site_click', { placement: placement });
+    }
+  } catch (_) {}
+});
+
+// Load
+async function load(){
+  const slug = getSlug();
+  try{
+    const res = await fetch(`/.netlify/functions/get-post?slug=${encodeURIComponent(slug)}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('載入作品失敗');
+    const data = await res.json();
+    render(slug, data);
+    if (typeof window.nuTrackPageView === 'function') window.nuTrackPageView();
+  }catch(e){
+    if (qsel('title')) setText('title', e.message || e);
+  }
+}
+
+load();
+
+</script>
+
+<dialog id="lightbox-overlay" class="nu-lightbox" aria-label="圖片放大檢視">
+<button type="button" aria-label="關閉" id="lb-close" class="nu-lb-close">×</button>
+<div id="lb-dialog" class="nu-lb-main">
+  <img alt="" id="lb-img"/>
+  <div id="lb-cap"></div>
+</div>
+<div id="lb-bar" class="nu-lb-controls">
+  <button type="button" aria-label="上一張" id="lb-prev">‹ 上一張</button>
+  <span id="lb-count" class="nu-lb-count" aria-live="polite"></span>
+  <button type="button" aria-label="下一張" id="lb-next">下一張 ›</button>
+</div>
+</dialog>
+<script>
+/* Auto-injected: add .show-dates on ?showDates=1 */
+(function(){
+  try{
+    var params = new URLSearchParams(location.search);
+    if (params.get('showDates') === '1') {
+      document.body && document.body.classList.add('show-dates');
+    }
+  }catch(e){}
+})();
+</script><script>
+/* Auto-injected v2: robust date toggling and runtime classification */
+(function(){
+  try{
+    var params = new URLSearchParams(location.search);
+    if (params.get('showDates') === '1') {
+      document.body && document.body.classList.add('show-dates');
+    }
+  }catch(e){}
+
+  function isTextNode(n){ return n && n.nodeType === Node.TEXT_NODE; }
+
+  var dateRe = /\b(20\d{2}|19\d{2})([-\/.])(0?[1-9]|1[0-2])\2(0?[1-9]|[12]\d|3[01])\b/;
+
+  function shouldSkip(el){
+    if(!el || (el.closest && el.closest('.nu-dialog,[data-nu-control]'))) return true;
+    var name = (el.nodeName||'').toLowerCase();
+    if (['script','style','noscript','code','pre'].indexOf(name) >= 0) return true;
+    return false;
+  }
+
+  function wrapTextNode(node){
+    if(shouldSkip(node.parentNode)) return false;
+    var text = node.nodeValue;
+    var m = dateRe.exec(text);
+    if(!m) return false;
+    var y=m[1], sep=m[2], mm=m[3], dd=m[4];
+    var start = m.index;
+    var end = start + m[0].length;
+    var before = text.slice(0, start);
+    var match = text.slice(start, end);
+    var after = text.slice(end);
+
+    var span = document.createElement('time');
+    span.className = 'work-date';
+    var to2 = function(n){ n = parseInt(n,10); return (n<10?'0':'')+n; };
+    span.setAttribute('datetime', y+'-'+to2(mm)+'-'+to2(dd));
+    span.textContent = match;
+
+    var frag = document.createDocumentFragment();
+    if(before) frag.appendChild(document.createTextNode(before));
+    frag.appendChild(span);
+    if(after) frag.appendChild(document.createTextNode(after));
+
+    node.parentNode.replaceChild(frag, node);
+    return true;
+  }
+
+  function markKnownDateElems(){
+    var selectors = ['.date', '.post-date', '.work .date', '[data-date]', '[itemprop="datePublished"]', 'time[datetime]'];
+    try {
+      document.querySelectorAll(selectors.join(',')).forEach(function(el){
+        if(!el.classList.contains('work-date')) el.classList.add('work-date');
+      });
+    } catch(e){}
+  }
+
+  function scanAndWrap(root){
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(node){
+        var p = node.parentNode;
+        if(!p || shouldSkip(p)) return NodeFilter.FILTER_REJECT;
+        if((p.closest && p.closest('.work-date')) || (p.nodeName||'').toLowerCase() === 'time') return NodeFilter.FILTER_REJECT;
+        return dateRe.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var nodes = [];
+    var n;
+    while((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(wrapTextNode);
+  }
+
+  function init(){
+    if(document.body && !document.body.classList.contains('show-dates')){
+      // hide scenario
+      markKnownDateElems();
+      scanAndWrap(document.body);
+    }
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  // Also observe dynamic inserts
+  try{
+    var mo = new MutationObserver(function(muts){
+      if(!document.body || document.body.classList.contains('show-dates')) return;
+      muts.forEach(function(m){
+        m.addedNodes && m.addedNodes.forEach(function(node){
+          if(node.nodeType === 1){ // element
+            markKnownDateElems();
+            scanAndWrap(node);
+          } else if(node.nodeType === 3){ // text
+            wrapTextNode(node);
+          }
+        });
+      });
+    });
+    mo.observe(document.documentElement, {childList:true, subtree:true});
+  }catch(e){}
+})();
+
+/* Hash-based share page support: show dates on "#/v/<id>" */
+function checkHashForShare(){
+  try{
+    var h = location.hash || '';
+    if (/^#\/v\/\d+/.test(h)) {
+      document.body && document.body.classList.add('show-dates');
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+checkHashForShare();
+window.addEventListener('hashchange', checkHashForShare, false);
+</script>
+<script defer src="/assets/pwa.js"></script>
+</body>
+</html>
